@@ -1,0 +1,8 @@
+{
+  "window_events": 100,
+  "window_mean_extract_prompt_tokens_est": 954.8,
+  "window_max_extract_prompt_tokens_est": 3438,
+  "projected_extract_cost_window_usd_assuming_400_output_tokens": 0.0295,
+  "projected_extract_cost_all_3129_events_usd": 0.8934,
+  "note": "chars/4 estimate with a 40-key entity list; output tokens assumed (incl. thinking at effort=low); not billed numbers"
+}

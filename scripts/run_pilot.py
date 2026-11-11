@@ -154,12 +154,43 @@ def run_rag(client, rc, evs, cfg):
     return summary
 
 
+def rag_dry(rc, evs, cfg):
+    """Local-only: index the window, retrieve contexts for the cost probes, estimate answer-prompt size."""
+    from pmem.qa.answer import SYSTEM as ANSWER_SYSTEM
+    rag = RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"], chunk_tokens=cfg["chunk_tokens"],
+              model=cfg["embedding_model"])
+    for e in evs:
+        rag.ingest(e)
+    rows = []
+    for cp in rc["pilot"]["checkpoints"]:
+        for q in probe_questions(rc, [e for e in evs if e.seq <= cp["seq"]]):
+            ctx = rag.context_for(q, cp["as_of"])
+            leak = [i for i in ctx.source_event_ids if next(e for e in evs if e.event_id == i).ts > cp["as_of"]]
+            prompt_chars = len(ANSWER_SYSTEM) + len(ctx.text) + len(q) + 200
+            rows.append({"checkpoint": cp["as_of"], "question": q, "retrieved": ctx.source_event_ids,
+                         "context_tokens_est": ctx.tokens, "answer_prompt_chars": prompt_chars, "future_events": leak})
+    p = cfg["pricing"][cfg["llm"]["model"]]
+    mean_chars = sum(r["answer_prompt_chars"] for r in rows) / len(rows)
+    summary = {"questions": len(rows), "chunks_indexed": len(rag.chunks),
+               "mean_context_tokens_est": round(sum(r["context_tokens_est"] for r in rows) / len(rows), 1),
+               "mean_answer_prompt_tokens_est_chars_div_4": round(mean_chars / 4, 1),
+               "projected_cost_per_question_usd_if_300_output_tokens":
+                   round((mean_chars / 4 * p["input"] + 300 * p["output"]) / 1e6, 7),
+               "future_event_leaks": sum(len(r["future_events"]) for r in rows),
+               "note": "no LLM calls; token counts are chars/4 estimates, not billed tokens"}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"{rc['id']}_rag_dry.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (OUT / f"{rc['id']}_rag_dry_summary.json").write_text(json.dumps(summary, indent=2))
+    return summary
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repo_id")
     ap.add_argument("--trial", type=int)
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--rag", action="store_true")
+    ap.add_argument("--rag-dry", action="store_true", help="build the local index and retrieve contexts; no LLM calls")
     ap.add_argument("--config", type=Path, default=Path("configs/repos.yaml"))
     a = ap.parse_args()
     load_dotenv(".env")
@@ -176,6 +207,9 @@ def main() -> int:
         n = export_claim_check(rc, claims, keys)
         print(json.dumps(s, indent=2))
         print(f"claim check sheet: {n} claims", file=sys.stderr)
+    if a.rag_dry:
+        print(json.dumps(rag_dry(rc, evs, cfg), indent=2))
+        return 0
     if a.rag:
         print(json.dumps(run_rag(client, rc, evs, cfg), indent=2))
     print(json.dumps({"spent_usd_scope": round(client.spent(), 6), "budget_usd": client.budget,

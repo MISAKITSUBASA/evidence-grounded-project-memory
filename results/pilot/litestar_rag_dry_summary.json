@@ -1,0 +1,9 @@
+{
+  "questions": 10,
+  "chunks_indexed": 282,
+  "mean_context_tokens_est": 1786.1,
+  "mean_answer_prompt_tokens_est_chars_div_4": 1951.3,
+  "projected_cost_per_question_usd_if_300_output_tokens": 0.0003451,
+  "future_event_leaks": 0,
+  "note": "no LLM calls; token counts are chars/4 estimates, not billed tokens"
+}
