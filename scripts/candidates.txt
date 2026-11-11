@@ -1,0 +1,12 @@
+# Stage 1a candidate repos (PROJECT_GUIDE.md §2 criteria). One owner/name per line.
+# Bias: active in the last 12 months, design discussion in issues/PRs, mid-size, permissive license.
+pydantic/pydantic-ai
+modelcontextprotocol/python-sdk
+PrefectHQ/fastmcp
+simonw/llm
+marimo-team/marimo
+litestar-org/litestar
+pypa/hatch
+dottxt-ai/outlines
+openai/openai-agents-python
+Kludex/starlette
