@@ -1,0 +1,23 @@
+# Python / env
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.env
+
+# Data (raw API dumps, caches, event DBs are never committed)
+data/raw/
+data/cache/
+data/events/
+*.sqlite
+
+# OS
+.DS_Store
+
+# Course PDFs (not redistributed)
+*.pdf
+!proposal/final_proposal.pdf
+
+# Legacy (old RLVR/GRPO topic) model outputs, if any are ever produced
+archive/smoke_test/grpo_out/

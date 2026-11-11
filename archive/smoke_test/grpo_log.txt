@@ -1,0 +1,103 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:08,  2.25it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 547.22it/s]
+  super().__init__(loader)
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0xad5bf3100>
+    label = <none> 
+    device = <AGXG14SDevice: 0x1009d1db0>
+        name = Apple M2 Pro 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0xabd058000>
+        label = <none> 
+        device = <AGXG14SDevice: 0x1009d1db0>
+            name = Apple M2 Pro 
+    retainedReferences = 1
+step 1 took 27.2s
+  7%|▋         | 1/15 [00:27<06:20, 27.20s/it]                                                7%|▋         | 1/15 [00:27<06:20, 27.20s/it]{'loss': '-0.2167', 'grad_norm': 'nan', 'learning_rate': '1e-05', 'num_tokens': '2576', 'completions/mean_length': '205', 'completions/min_length': '99', 'completions/max_length': '384', 'completions/clipped_ratio': '0.125', 'completions/mean_terminated_length': '179.4', 'completions/min_terminated_length': '99', 'completions/max_terminated_length': '241', 'rewards/correctness_reward/mean': '0.125', 'rewards/correctness_reward/std': '0.3536', 'reward': '0.125', 'reward_std': '0.3536', 'frac_reward_zero_std': '0.5', 'entropy': '0.6338', 'clip_ratio/low_mean': '0', 'clip_ratio/high_mean': '0', 'clip_ratio/region_mean': '0', 'clip_ratio/low_min': '0', 'clip_ratio/high_max': '0', 'step_time': '26.44', 'epoch': '0.01'}
+Traceback (most recent call last):
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/smoke_test/grpo_smoke.py", line 60, in <module>
+    trainer.train()
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/trainer.py", line 1562, in train
+    return inner_training_loop(
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/trainer.py", line 1646, in _inner_training_loop
+    self._run_epoch(
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/trainer.py", line 1892, in _run_epoch
+    tr_loss_step = self.training_step(model, inputs, num_items_in_batch)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1470, in training_step
+    output = super().training_step(model, inputs, num_items_in_batch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/trainer.py", line 2059, in training_step
+    inputs = self._prepare_inputs(inputs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/extras/profiling.py", line 211, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1499, in _prepare_inputs
+    generation_batch = self._generate_and_score_completions(generation_batch)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 2362, in _generate_and_score_completions
+    ) = self._generate(prompts)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 2154, in _generate
+    completion_ids, logprobs = self._generate_single_turn(
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/grpo_trainer.py", line 1812, in _generate_single_turn
+    prompt_completion_ids = unwrapped_model.generate(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/peft/peft_model.py", line 2242, in generate
+    outputs = self.base_model.generate(*args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 2982, in generate
+    result = decoding_method(
+             ^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/generation/utils.py", line 3210, in _sample
+    outputs = model_forward(**model_inputs, return_dict=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/trl/trainer/utils.py", line 1606, in _fused_forward
+    return original_forward(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 444, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/models/qwen2/modeling_qwen2.py", line 370, in forward
+    "full_attention": create_causal_mask(**mask_kwargs),
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/masking_utils.py", line 983, in create_causal_mask
+    causal_mask = mask_interface(
+                  ^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/masking_utils.py", line 499, in sdpa_mask
+    if allow_is_causal_skip and _ignore_causal_mask_sdpa(
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/qiantang/Desktop/NYU-LLMSystem-Project/.venv/lib/python3.12/site-packages/transformers/masking_utils.py", line 273, in _ignore_causal_mask_sdpa
+    if (q_length == 1 or kv_length == q_length) and (padding_mask is None or fast_all(padding_mask)):
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^
+torch.AcceleratorError: probability tensor contains either `inf`, `nan` or element < 0
+  7%|▋         | 1/15 [00:28<06:33, 28.08s/it]

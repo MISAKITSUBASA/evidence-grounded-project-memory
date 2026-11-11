@@ -1,0 +1,7 @@
+# Filled in once members decide D3 (model) / D4 (budget) / D6 (tau). See PROJECT_GUIDE.md §2.
+model: null          # D3 — undecided
+budget_usd: null     # D4 — undecided
+tau: 0.6667          # D6 default (2 of 3 samples agree)
+retrieval_top_k: 8
+context_budget_tokens: 2000
+seed: 0
