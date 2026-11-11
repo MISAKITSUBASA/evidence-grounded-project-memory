@@ -1,0 +1,101 @@
+seq,event_id,ts,kind,actor,actor_role,authority,parent_id,title
+1322,pr:4760:opened,2026-05-10T00:20:05Z,pr_opened,cofin,MEMBER,1,,feat(minijinja): migrate litestar.contrib.minijinja to litestar.plugins.minijinja
+1323,issue:4761:opened,2026-05-10T00:20:23Z,issue_opened,cofin,MEMBER,1,,chore(minijinja): cherry-pick litestar.plugins.minijinja onto v2 and deprecate litestar.contrib.minijinja
+1324,pr:4754:closed,2026-05-10T00:23:52Z,pr_closed,xronocode,CONTRIBUTOR,1,,feat(minijinja): deprecate litestar.contrib.minijinja and migrate to litestar.plugins.minijinja
+1325,pr:4754:comment:4414034379,2026-05-10T00:23:52Z,comment,cofin,MEMBER,2,pr:4754,
+1326,pr:4762:opened,2026-05-10T00:36:11Z,pr_opened,cofin,MEMBER,1,,feat(jinja): migrate litestar.contrib.jinja to litestar.plugins.jinja
+1327,issue:4763:opened,2026-05-10T00:36:34Z,issue_opened,cofin,MEMBER,1,,chore(jinja): cherry-pick litestar.plugins.jinja onto v2 and deprecate litestar.contrib.jinja
+1328,pr:4764:opened,2026-05-10T00:39:23Z,pr_opened,cofin,MEMBER,1,,feat(mako): migrate litestar.contrib.mako to litestar.plugins.mako
+1329,issue:4765:opened,2026-05-10T00:39:49Z,issue_opened,cofin,MEMBER,1,,chore(mako): cherry-pick litestar.plugins.mako onto v2 and deprecate litestar.contrib.mako
+1330,pr:4753:closed,2026-05-10T00:43:34Z,pr_closed,xronocode,CONTRIBUTOR,1,,feat(mako): deprecate litestar.contrib.mako and migrate to litestar.plugins.mako
+1331,pr:4753:comment:4414068967,2026-05-10T00:43:34Z,comment,cofin,MEMBER,2,pr:4753,
+1332,pr:4752:closed,2026-05-10T00:45:21Z,pr_closed,xronocode,CONTRIBUTOR,1,,feat(jinja): deprecate litestar.contrib.jinja and migrate to litestar.plugins.jinja
+1333,pr:4752:comment:4414071941,2026-05-10T00:45:21Z,comment,cofin,MEMBER,2,pr:4752,
+1334,pr:4687:review:4259242243,2026-05-10T10:32:25Z,pr_review,provinzkraut,MEMBER,2,pr:4687,[APPROVED]
+1335,commit:0377e285cb3c,2026-05-10T10:32:27Z,commit,cofin,,4,pr:4687,fix(openapi): correctly mark nullable required fields in schema (#4687)
+1336,pr:4687:merged,2026-05-10T10:32:27Z,pr_merged,cofin,,3,,fix(openapi): correctly mark nullable required fields in schema
+1337,issue:4673:closed:25351995154,2026-05-10T10:32:28Z,issue_closed,cofin,,1,issue:4673,OpenAPI schema generation incorrectly marks nullable required fields as not required
+1338,pr:4766:opened,2026-05-10T13:11:18Z,pr_opened,sarthaksaitwal,CONTRIBUTOR,1,,fix: record status on exceptions to avoid 200 metrics for auth…
+1339,pr:4766:closed,2026-05-10T13:21:26Z,pr_closed,sarthaksaitwal,CONTRIBUTOR,1,,fix: record status on exceptions to avoid 200 metrics for auth…
+1340,issue:3013:comment:4415485376,2026-05-10T14:08:40Z,comment,TanayK07,CONTRIBUTOR,1,issue:3013,
+1341,pr:4767:opened,2026-05-10T14:28:10Z,pr_opened,TanayK07,CONTRIBUTOR,1,,fix(openapi): set security=  [ ] for routes not in from auth
+1342,pr:4767:closed,2026-05-10T14:43:42Z,pr_closed,TanayK07,CONTRIBUTOR,1,,fix(openapi): set security=  [ ] for routes not in from auth
+1343,pr:4767:comment:4415556684,2026-05-10T14:43:42Z,comment,provinzkraut,MEMBER,2,pr:4767,
+1344,pr:4767:comment:4415568743,2026-05-10T14:49:25Z,comment,TanayK07,CONTRIBUTOR,1,pr:4767,
+1345,pr:4767:comment:4415573053,2026-05-10T14:51:31Z,comment,TanayK07,CONTRIBUTOR,1,pr:4767,
+1346,pr:4767:comment:4415820333,2026-05-10T16:50:59Z,comment,provinzkraut,MEMBER,2,pr:4767,
+1347,pr:4767:review_comment:3215195344,2026-05-10T16:52:03Z,comment,provinzkraut,MEMBER,2,pr:4767,
+1348,pr:4767:review:4259648974,2026-05-10T16:53:59Z,pr_review,provinzkraut,MEMBER,2,pr:4767,[COMMENTED]
+1349,pr:4767:comment:4415920310,2026-05-10T17:39:57Z,comment,TanayK07,CONTRIBUTOR,1,pr:4767,
+1350,pr:4767:comment:4415922363,2026-05-10T17:40:57Z,comment,TanayK07,CONTRIBUTOR,1,pr:4767,
+1351,pr:4737:review:4259787075,2026-05-10T19:11:41Z,pr_review,provinzkraut,MEMBER,2,pr:4737,[APPROVED]
+1352,commit:f2e191940bb5,2026-05-10T19:13:24Z,commit,Harshal6927,,4,pr:4737,chore: harden github parameters for docs (#4737)
+1353,pr:4737:merged,2026-05-10T19:13:24Z,pr_merged,Harshal6927,,3,,chore: harden github parameters for docs
+1354,pr:4760:review:4259962038,2026-05-10T21:45:58Z,pr_review,provinzkraut,MEMBER,2,pr:4760,[APPROVED]
+1355,pr:4768:review:4261907287,2026-05-11T08:36:29Z,pr_review,provinzkraut,MEMBER,2,pr:4768,[APPROVED]
+1356,commit:cc598c4f1175,2026-05-11T08:52:29Z,commit,dependabot[bot],BOT,4,pr:4768,chore(deps): bump fuxingloh/multi-labeler from 4 to 5 (#4768)
+1357,pr:4768:merged,2026-05-11T08:52:29Z,pr_merged,dependabot[bot],BOT,3,,chore(deps): bump fuxingloh/multi-labeler from 4 to 5
+1358,pr:4769:opened,2026-05-11T13:34:34Z,pr_opened,sarthaksaitwal,CONTRIBUTOR,1,,fix: capture correct HTTP exception status codes in Prometheus and Lo…
+1359,commit:893d30d9ea7f,2026-05-11T15:29:47Z,commit,cofin,,4,pr:4760,feat(minijinja): migrate litestar.contrib.minijinja to litestar.plugins.minijinja (#4760)
+1360,pr:4760:merged,2026-05-11T15:29:47Z,pr_merged,cofin,,3,,feat(minijinja): migrate litestar.contrib.minijinja to litestar.plugins.minijinja
+1361,issue:4718:closed:25389094558,2026-05-11T15:29:49Z,issue_closed,cofin,,1,issue:4718,feat(minijinja): deprecate litestar.contrib.minijinja and migrate to litestar.plugins.minijinja
+1362,pr:4770:review:4266250350,2026-05-11T18:20:05Z,pr_review,sobolevn,MEMBER,2,pr:4770,[APPROVED]
+1363,commit:775058bdf9b6,2026-05-11T18:20:11Z,commit,dependabot[bot],BOT,4,pr:4770,chore(deps): bump urllib3 from 2.6.3 to 2.7.0 (#4770)
+1364,pr:4770:merged,2026-05-11T18:20:11Z,pr_merged,dependabot[bot],BOT,3,,chore(deps): bump urllib3 from 2.6.3 to 2.7.0
+1365,pr:4762:review:4267196182,2026-05-11T20:33:28Z,pr_review,provinzkraut,MEMBER,2,pr:4762,[APPROVED]
+1366,pr:4758:review_comment:3221968793,2026-05-11T20:33:52Z,comment,provinzkraut,MEMBER,2,pr:4758,
+1367,pr:4764:review:4267203523,2026-05-11T20:34:37Z,pr_review,provinzkraut,MEMBER,2,pr:4764,[APPROVED]
+1368,pr:4759:review_comment:3221978228,2026-05-11T20:35:34Z,comment,provinzkraut,MEMBER,2,pr:4759,
+1369,pr:4759:review_comment:3221983521,2026-05-11T20:36:31Z,comment,provinzkraut,MEMBER,2,pr:4759,
+1370,pr:4759:review:4267209767,2026-05-11T20:38:07Z,pr_review,provinzkraut,MEMBER,2,pr:4759,[CHANGES_REQUESTED]
+1371,pr:4759:review_comment:3222142071,2026-05-11T21:05:27Z,comment,cofin,MEMBER,2,pr:4759,
+1372,commit:2a1f093f47ac,2026-05-11T21:06:45Z,commit,cofin,,4,pr:4764,feat(mako): migrate litestar.contrib.mako to litestar.plugins.mako (#4764)
+1373,pr:4764:merged,2026-05-11T21:06:45Z,pr_merged,cofin,,3,,feat(mako): migrate litestar.contrib.mako to litestar.plugins.mako
+1374,issue:4717:closed:25402460591,2026-05-11T21:06:47Z,issue_closed,cofin,,1,issue:4717,feat(mako): deprecate litestar.contrib.mako and migrate to litestar.plugins.mako
+1375,pr:4755:comment:4431020176,2026-05-12T13:35:59Z,comment,kimjune01,NONE,1,pr:4755,
+1376,pr:4755:comment:4431040254,2026-05-12T13:38:09Z,comment,sobolevn,MEMBER,2,pr:4755,
+1377,pr:4755:comment:4436747572,2026-05-13T02:56:13Z,comment,kimjune01,NONE,1,pr:4755,
+1378,pr:4771:review:4279454825,2026-05-13T07:43:15Z,pr_review,sobolevn,MEMBER,2,pr:4771,[APPROVED]
+1379,commit:91b1401f5e0f,2026-05-13T07:43:21Z,commit,dependabot[bot],BOT,4,pr:4771,chore(deps): bump actions/create-github-app-token from 3 to 3.1.1 (#4771)
+1380,pr:4771:merged,2026-05-13T07:43:21Z,pr_merged,dependabot[bot],BOT,3,,chore(deps): bump actions/create-github-app-token from 3 to 3.1.1
+1381,pr:4772:review:4280990828,2026-05-13T11:20:57Z,pr_review,sobolevn,MEMBER,2,pr:4772,[APPROVED]
+1382,commit:7c52c671cd33,2026-05-13T11:21:08Z,commit,dependabot[bot],BOT,4,pr:4772,chore(deps): bump ujson from 5.12.0 to 5.12.1 (#4772)
+1383,pr:4772:merged,2026-05-13T11:21:08Z,pr_merged,dependabot[bot],BOT,3,,chore(deps): bump ujson from 5.12.0 to 5.12.1
+1384,commit:60d87d2a81d0,2026-05-13T22:25:02Z,commit,cofin,,4,pr:4762,feat(jinja): migrate litestar.contrib.jinja to litestar.plugins.jinja (#4762)
+1385,pr:4762:merged,2026-05-13T22:25:02Z,pr_merged,cofin,,3,,feat(jinja): migrate litestar.contrib.jinja to litestar.plugins.jinja
+1386,issue:4716:closed:25503427470,2026-05-13T22:25:04Z,issue_closed,cofin,,1,issue:4716,feat(jinja): deprecate litestar.contrib.jinja and migrate to litestar.plugins.jinja
+1387,pr:4750:review_comment:3242871656,2026-05-14T16:44:04Z,comment,Kumzy,MEMBER,2,pr:4750,
+1388,pr:4750:review_comment:3242892183,2026-05-14T16:47:27Z,comment,Kumzy,MEMBER,2,pr:4750,
+1389,pr:4750:review_comment:3243070998,2026-05-14T17:19:36Z,comment,provinzkraut,MEMBER,2,pr:4750,
+1390,pr:4773:opened,2026-05-14T18:35:00Z,pr_opened,cofin,MEMBER,1,,feat(jinja): deprecate contrib module on v2
+1391,pr:4774:opened,2026-05-14T18:35:11Z,pr_opened,cofin,MEMBER,1,,feat(mako): deprecate contrib module on v2
+1392,pr:4775:opened,2026-05-14T18:35:24Z,pr_opened,cofin,MEMBER,1,,feat(minijinja): deprecate contrib module on v2
+1393,pr:4758:review:4292496674,2026-05-14T18:39:56Z,pr_review,provinzkraut,MEMBER,2,pr:4758,[APPROVED]
+1394,pr:4759:review:4292503075,2026-05-14T18:41:03Z,pr_review,provinzkraut,MEMBER,2,pr:4759,[APPROVED]
+1395,pr:4773:review:4292507737,2026-05-14T18:41:55Z,pr_review,provinzkraut,MEMBER,2,pr:4773,[APPROVED]
+1396,pr:4759:merged,2026-05-14T18:44:35Z,pr_merged,cofin,,3,,feat(otel): backport litestar.plugins.opentelemetry + deprecate contrib namespace
+1397,pr:4776:opened,2026-05-15T11:29:22Z,pr_opened,cbscsm,CONTRIBUTOR,1,,chore: add Python 3.14 classifier to pyproject.toml
+1398,pr:4776:review:4297798260,2026-05-15T11:39:08Z,pr_review,provinzkraut,MEMBER,2,pr:4776,[APPROVED]
+1399,commit:0cdd6895bf49,2026-05-15T11:39:15Z,commit,cbscsm,,4,pr:4776,chore: add Python 3.14 classifier to pyproject.toml (#4776)
+1400,pr:4776:merged,2026-05-15T11:39:15Z,pr_merged,cbscsm,,3,,chore: add Python 3.14 classifier to pyproject.toml
+1401,pr:4777:opened,2026-05-15T11:57:13Z,pr_opened,cbscsm,CONTRIBUTOR,1,,chore: clean up leftover Python 3.9/3.10 references
+1402,pr:4777:review:4297944265,2026-05-15T12:03:39Z,pr_review,provinzkraut,MEMBER,2,pr:4777,[APPROVED]
+1403,commit:d6690dee708c,2026-05-15T12:07:25Z,commit,cbscsm,,4,pr:4777,chore: clean up leftover Python 3.9/3.10 references (#4777)
+1404,pr:4777:merged,2026-05-15T12:07:25Z,pr_merged,cbscsm,,3,,chore: clean up leftover Python 3.9/3.10 references
+1405,pr:4776:comment:4459688331,2026-05-15T12:19:50Z,comment,cbscsm,CONTRIBUTOR,1,pr:4776,
+1406,pr:4778:opened,2026-05-15T16:21:23Z,pr_opened,cbscsm,CONTRIBUTOR,1,,test: simplify test_recursive_schema_generation
+1407,pr:4779:opened,2026-05-15T16:42:02Z,pr_opened,cbscsm,CONTRIBUTOR,1,,docs: remove STOK from sponsors
+1408,pr:4779:review:4300165923,2026-05-15T17:49:14Z,pr_review,provinzkraut,MEMBER,2,pr:4779,[APPROVED]
+1409,commit:7b368aa44b54,2026-05-15T17:49:21Z,commit,cbscsm,,4,pr:4779,docs: remove STOK from sponsors (#4779)
+1410,pr:4779:merged,2026-05-15T17:49:21Z,pr_merged,cbscsm,,3,,docs: remove STOK from sponsors
+1411,pr:4778:review:4300168061,2026-05-15T17:49:38Z,pr_review,provinzkraut,MEMBER,2,pr:4778,[APPROVED]
+1412,commit:11e9731f0158,2026-05-15T17:53:50Z,commit,cbscsm,,4,pr:4778,test: simplify test_recursive_schema_generation (#4778)
+1413,pr:4778:merged,2026-05-15T17:53:50Z,pr_merged,cbscsm,,3,,test: simplify test_recursive_schema_generation
+1414,pr:4750:review:4303653035,2026-05-16T12:47:27Z,pr_review,sobolevn,MEMBER,2,pr:4750,[COMMENTED]
+1415,pr:4750:comment:4466950836,2026-05-16T13:13:44Z,comment,provinzkraut,MEMBER,2,pr:4750,
+1416,issue:4601:closed:25612803168,2026-05-16T18:13:56Z,issue_closed,fannigurt,,1,issue:4601,Can't find Litestar on https://skills.sh 🦾
+1417,issue:4601:comment:4469545662,2026-05-17T06:05:18Z,comment,euri10,CONTRIBUTOR,1,issue:4601,
+1418,pr:4758:merged,2026-05-17T12:24:38Z,pr_merged,cofin,,3,,feat: deprecate litestar.repository in favor of advanced_alchemy
+1419,pr:4775:review:4305441926,2026-05-17T12:37:55Z,pr_review,provinzkraut,MEMBER,2,pr:4775,[APPROVED]
+1420,pr:4773:merged,2026-05-17T12:38:03Z,pr_merged,cofin,,3,,feat(jinja): deprecate contrib module on v2
+1421,pr:4774:merged,2026-05-17T12:49:12Z,pr_merged,cofin,,3,,feat(mako): deprecate contrib module on v2

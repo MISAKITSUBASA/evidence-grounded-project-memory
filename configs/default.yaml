@@ -1,7 +1,25 @@
-# Filled in once members decide D3 (model) / D4 (budget) / D6 (tau). See PROJECT_GUIDE.md §2.
-model: null          # D3 — undecided
-budget_usd: null     # D4 — undecided
-tau: 0.6667          # D6 default (2 of 3 samples agree)
+# Project-wide defaults. See PROJECT_GUIDE.md §2 (D3, D4, D6) and §6.1.
+llm:
+  model: claude-haiku-5-5        # D3 (decided 2026-11-11): one small model shared by all configurations; replaceable
+  budget_usd: 10.0               # D4 (decided 2026-11-11): pilot cap, enforced by src/pmem/llm.py
+  budget_scope: pilot            # spend is summed per scope; start a new scope for the main run
+  effort: low                    # Haiku 5.5 defaults to medium; low keeps extraction/answers cheap
+  cache_path: data/cache/llm.sqlite
+  # Models that reject non-default temperature/top_p/top_k: temperature is not sent (still in the cache key).
+  no_sampling_params: [claude-haiku-5-5]
+
+# USD per 1M tokens, Anthropic first-party rates (claude-api skill model table, cached 2026-11-03).
+pricing:
+  claude-haiku-5-5:
+    input: 0.10
+    output: 0.50
+    long_context_threshold: 100000   # prompts above this are billed at the long rates
+    input_long: 0.50
+    output_long: 2.50
+
+tau: 0.6667            # D6 default (2 of 3 samples agree)
 retrieval_top_k: 8
 context_budget_tokens: 2000
+chunk_tokens: 400
+embedding_model: BAAI/bge-small-en-v1.5
 seed: 0

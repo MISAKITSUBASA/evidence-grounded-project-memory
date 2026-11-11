@@ -1,2 +1,31 @@
-# Filled in after members choose repos (D1/D2). See PROJECT_GUIDE.md §5 stage 1.
-repos: []
+# Repos under study (PROJECT_GUIDE.md §2 D1/D2, §5 1b/1d).
+# head_sha: HEAD of the default branch at clone time. fetch_since: API items updated since this time are
+# fetched; events are kept with fetch_since <= ts <= fetched_at. These three values let anyone re-fetch the
+# same data. pilot: written by scripts/pilot_window.py. role pilot = D1 (decided 2026-11-11).
+repos:
+- id: litestar
+  name: litestar-org/litestar
+  role: pilot
+  default_branch: main
+  head_sha: 6aa278b5b5e9229ceba742a46d69b1a0b5426336
+  fetch_since: '2025-11-11T00:00:00Z'
+  fetched_at: '2026-11-11T20:23:16Z'
+  license: MIT
+  bot_logins: []
+  pilot:
+    start_seq: 1322
+    end_seq: 1421
+    start_ts: '2026-05-10T00:20:05Z'
+    end_ts: '2026-05-17T12:49:12Z'
+    n_events: 100
+    reversal_clues: 22
+    in_window_state_changes: 11
+    checkpoints:
+    - seq: 1371
+      as_of: '2026-05-11T21:05:27Z'
+      event_id: pr:4759:review_comment:3222142071
+    - seq: 1421
+      as_of: '2026-05-17T12:49:12Z'
+      event_id: pr:4774:merged
+    selection: argmax 3*reversal_title_clues + in-window open->close pairs over all
+      windows

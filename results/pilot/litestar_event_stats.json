@@ -1,0 +1,27 @@
+{
+  "events": 3129,
+  "by_kind": {
+    "comment": 1206,
+    "commit": 329,
+    "issue_closed": 165,
+    "issue_opened": 154,
+    "issue_reopened": 4,
+    "pr_closed": 104,
+    "pr_merged": 348,
+    "pr_opened": 424,
+    "pr_review": 395
+  },
+  "first_ts": "2025-11-11T05:13:15Z",
+  "last_ts": "2026-11-11T12:01:01Z",
+  "text_chars": 8264493,
+  "est_tokens_chars_div_4": 2066123,
+  "dropped": {
+    "bot_pr_opened_closed": 129,
+    "bot_issue": 2,
+    "bot_comment": 415,
+    "bot_review_comment": 8
+  },
+  "out_of_window": 213,
+  "repo": "litestar-org/litestar",
+  "head_sha": "6aa278b5b5e9229ceba742a46d69b1a0b5426336"
+}

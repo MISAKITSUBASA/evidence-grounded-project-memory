@@ -1,0 +1,35 @@
+# Question files
+
+One file per repo: `data/questions/<repo_id>.jsonl`, one JSON object per line (PROJECT_GUIDE.md §5 stage 2).
+`litestar.jsonl` starts empty; the 20 pilot questions are written **by the two members by hand** while reading
+`data/pilot/litestar/events.md` (and `reversal_clues.md`), with each question timed in
+`data/pilot/litestar/annotation_timing.csv`.
+
+Pilot target: 10 factual (`workflow` / `impl_status` / `attribution`) + 10 `decision`; at least 6 with
+`answer_changed: true` inside the window. Checkpoints are listed at the top of `events.md`; a question at a
+checkpoint may only depend on events up to that checkpoint's seq.
+
+Fields (all required unless marked optional):
+
+| field | meaning |
+|---|---|
+| `qid` | `litestar-001`, … |
+| `checkpoint` | the checkpoint `as_of` timestamp from `configs/repos.yaml` |
+| `category` | `workflow` \| `decision` \| `impl_status` \| `attribution` |
+| `question` | the question text |
+| `answer` | gold answer as of the checkpoint (short) |
+| `acceptable` | list of other accepted phrasings (may be `[]`) |
+| `previous_answers` | list of `{"value": ..., "valid_until": <ts>}` — earlier answers that were true before; `[]` if none |
+| `answer_changed` | `true` if the answer changed inside the window |
+| `evidence_event_ids` | event ids from `events.md` that establish the answer |
+| `label_source` | `manual` for these |
+| `annotator` / `second_annotator` | initials; `second_annotator` may be `null` until review |
+
+Example line (format only — not a litestar question):
+
+```json
+{"qid": "repoA-017", "checkpoint": "2026-06-30T00:00:00Z", "category": "decision", "question": "Which database does the project currently plan to use?", "answer": "PostgreSQL", "acceptable": ["Postgres"], "previous_answers": [{"value": "SQLite", "valid_until": "2026-05-12T00:00:00Z"}], "answer_changed": true, "evidence_event_ids": ["pr:412:merged"], "label_source": "manual", "annotator": "QT", "second_annotator": "MZ"}
+```
+
+Timing sheet: write `started_at` when you start reading for a question and `finished_at` when its JSON line is
+final; `minutes` = the difference. The pilot report uses the mean minutes per question.
