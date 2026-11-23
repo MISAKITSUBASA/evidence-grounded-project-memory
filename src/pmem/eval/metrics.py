@@ -9,6 +9,20 @@ def _rate(rows, label):
     return round(sum(r["label"] == label for r in rows) / len(rows), 4) if rows else None
 
 
+def citation_stats(rows: list[dict]) -> dict:
+    """Before = raw cited ids that are not exactly an event id of the context bundle; after the post-check every
+    kept id is one, so 'after' reports what was removed (dropped) or repaired (header copied -> id)."""
+    raw = sum(len(r.get("cited_raw", r["cited"])) for r in rows)
+    exact_ok = sum(1 for r in rows for i in r.get("cited_raw", r["cited"]) if i in set(r["context_event_ids"]))
+    dropped = sum(len(r.get("cited_dropped", [])) for r in rows)
+    return {"citations_raw": raw,
+            "invalid_citation_rate_raw": round((raw - exact_ok) / raw, 4) if raw else None,
+            "citation_dropped_rate": round(dropped / raw, 4) if raw else None,
+            "citations_normalized": sum(r.get("cited_normalized", 0) for r in rows),
+            "rows_citations_invalid": sum(bool(r.get("citations_invalid")) for r in rows),
+            "invalid_citation_rate_after": 0.0 if raw else None}
+
+
 def summarize(rows: list[dict]) -> dict:
     out: dict = {"n": len(rows), "accuracy": _rate(rows, "correct"), "abstain_rate": _rate(rows, "abstain")}
     changed = [r for r in rows if r["answer_changed"]]

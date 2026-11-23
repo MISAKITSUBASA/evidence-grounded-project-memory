@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pmem.baselines.base import ContextBundle, est_tokens
+from pmem.baselines.base import RECORDS_HEADER, ContextBundle, est_tokens
 from pmem.events.schema import Event
 from pmem.llm import LLMClient
 
@@ -156,24 +156,25 @@ class ReconciledMemory:
                 continue
             tag = {"active": "", "proposed": "[PROPOSED, not merged] ", "flagged": "[UNRESOLVED CONFLICT] "}.get(st, "")
             items.append((f"{r.entity} {r.attribute} {r.value}",
-                          f"- {tag}{r.entity}.{r.attribute} = {r.value} ({r.rtype}; since {r.valid_from}; "
-                          f"evidence {', '.join(r.evidence[:3])})"))
+                          f"- [events: {', '.join(r.evidence[:3])}] {tag}{r.entity} / {r.attribute}: {r.value} "
+                          f"({r.rtype}; since {r.valid_from})"))
             recs.append(r)
         for (ent, att), (r, _) in latest_sup.items():
             if r.valid_to is not None and r.valid_to > as_of:
                 continue
             items.append((f"{r.entity} {r.attribute} {r.value}",
-                          f"- [SUPERSEDED at {r.valid_to}] {r.entity}.{r.attribute} was {r.value} "
-                          f"(valid {r.valid_from} to {r.valid_to}; replaced by {r.superseded_by}; evidence "
-                          f"{', '.join(r.evidence[:2])})"))
+                          f"- [events: {', '.join(r.evidence[:3])}] [SUPERSEDED at {r.valid_to}] {r.entity} / "
+                          f"{r.attribute} was: {r.value} (valid {r.valid_from} to {r.valid_to})"))
             recs.append(r)
         idx = rank(question, items, self.budget, self.embed_fn)
         text = "\n".join(items[i][1] for i in idx)
+        if text:
+            text = f"{RECORDS_HEADER}\n{text}"
         ids = list(dict.fromkeys(eid for i in idx for eid in recs[i].evidence[:3]))
         if self.lookup is not None:  # guardrail (i): facts from the event stream, never from extracted records
             facts, fact_ids = self.lookup.render(question, as_of)
             if facts:
-                text = f"{facts}\n\nMemory records:\n{text}" if text else facts
+                text = f"{facts}\n\n{text}" if text else facts
                 ids = list(dict.fromkeys(fact_ids + ids))
         return ContextBundle(text, ids, est_tokens(text))
 

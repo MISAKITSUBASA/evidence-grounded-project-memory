@@ -83,7 +83,7 @@ def test_supersede_keeps_old_record_and_explains_change():
     before = m.context_for("db choice", "2026-02-01T00:00:00Z").text
     after = m.context_for("db choice", "2026-04-01T00:00:00Z").text
     assert "sqlite" in before and "postgres" not in before and "SUPERSEDED" not in before
-    assert "postgres" in after and "[SUPERSEDED at 2026-03-01T00:00:00Z] db.choice was sqlite" in after
+    assert "postgres" in after and "[SUPERSEDED at 2026-03-01T00:00:00Z] db / choice was: sqlite" in after
     assert [r["decision"] for r in m.store.audit_rows()] == ["ADD_NEW", "SUPERSEDE"]
 
 
@@ -97,7 +97,7 @@ def test_unmerged_pr_is_proposed_then_promoted_on_merge():
     assert pg.status == "active"
     assert next(r for r in m.store.current(("superseded",)) if r.value == "sqlite").superseded_by == pg.record_id
     mid = m.context_for("db choice", "2026-02-15T00:00:00Z").text
-    assert "[PROPOSED, not merged] db.choice = postgres" in mid and "- db.choice = sqlite" in mid
+    assert "[PROPOSED, not merged] db / choice: postgres" in mid and "] db / choice: sqlite" in mid
     decisions = [r["decision"] for r in m.store.audit_rows()]
     assert decisions == ["ADD_NEW", "ADD_PROPOSED", "PROMOTE", "PROMOTED_SUPERSEDE"]
 

@@ -120,6 +120,7 @@ class MetadataLookup:
         facts = self.facts_for(question, as_of)
         if not facts:
             return "", []
-        lines = ["Deterministic lookup (git and PR/issue metadata):"]
-        lines += [f"- {t} (evidence {', '.join(ids)})" for t, ids in facts]
+        lines = ["Deterministic lookup (git and PR/issue metadata). Each line starts with [events: ...], the "
+                 "event_ids to cite for it:"]
+        lines += [f"- [events: {', '.join(ids)}] {t}" for t, ids in facts]
         return "\n".join(lines), list(dict.fromkeys(i for _, ids in facts for i in ids))

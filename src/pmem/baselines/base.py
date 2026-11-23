@@ -12,6 +12,11 @@ from pmem.events.schema import Event
 CHARS_PER_TOKEN = 2.1
 
 
+# Header for record-style contexts (configs 4 and 5): only the ids in [events: ...] are citable.
+RECORDS_HEADER = ("Memory records. Each line starts with [events: ...], the event_ids that support it. "
+                  "Cite only those event_ids; the record name after them is not an event_id.")
+
+
 def est_tokens(text: str) -> int:
     return int(len(text) / CHARS_PER_TOKEN) + 1
 

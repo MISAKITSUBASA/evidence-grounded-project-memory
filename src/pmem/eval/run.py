@@ -17,10 +17,11 @@ from typing import Callable
 from pmem.events.schema import Event
 from pmem.llm import LLMClient
 from pmem.qa.answer import answer
+from pmem.qa.citations import check_citations
 from pmem.qa.judge import grade
 from pmem.qa.questions import Question
 
-from .metrics import summarize
+from .metrics import citation_stats, summarize
 
 
 def run_config(system, events: list[Event], questions: list[Question], client: LLMClient, repo: str,
@@ -37,12 +38,16 @@ def run_config(system, events: list[Event], questions: list[Question], client: L
             ctx = system.context_for(q.question, q.checkpoint)
             r = answer(client, repo, q.question, q.checkpoint, ctx, tag=f"answer:{system.name}")
             label, method = grade(judge_client, q, r.parsed)
-            cited = list((r.parsed or {}).get("evidence_event_ids", []) or [])
+            raw = list((r.parsed or {}).get("evidence_event_ids", []) or [])
+            chk = check_citations(raw, ctx.source_event_ids)  # same deterministic post-check for every config
+            cited = chk["cited"]
             rows.append({
                 "config": system.name, "qid": q.qid, "checkpoint": q.checkpoint, "category": q.category,
                 "template": q.template, "answer_changed": q.answer_changed, "gold": q.answer,
                 "pred": (r.parsed or {}).get("answer"), "unknown": (r.parsed or {}).get("unknown"),
-                "label": label, "judge_method": method, "cited": cited,
+                "label": label, "judge_method": method, "cited_raw": raw, "cited": cited,
+                "cited_dropped": chk["cited_dropped"], "cited_normalized": chk["cited_normalized"],
+                "citations_invalid": chk["citations_invalid"],
                 "cited_ok": {i: (i in ts_of and ts_of[i] <= q.checkpoint) for i in cited},
                 "context_tokens": ctx.tokens, "truncated": ctx.truncated, "context_event_ids": ctx.source_event_ids,
                 "answer_input_tokens": r.input_tokens, "answer_output_tokens": r.output_tokens,
@@ -85,6 +90,7 @@ def run(
         s = summarize(rows)
         s["cited_valid_share"] = (round(sum(v for r in rows for v in r["cited_ok"].values()) /
                                         max(sum(len(r["cited_ok"]) for r in rows), 1), 4))
+        s.update(citation_stats(rows))
         s["answer_cost_usd"] = round(sum(r["answer_cost_usd"] for r in rows), 6)
         stream = getattr(system, "stream", None)
         if stream is not None:

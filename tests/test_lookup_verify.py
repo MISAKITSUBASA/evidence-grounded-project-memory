@@ -138,3 +138,38 @@ def test_pipeline_passes_verify_scope():
         m.ingest(E.model_copy(update={"body": "FACT db=postgres"}))
         calls = [c for c in m.client.backend.calls if c[0].startswith("Decide whether the")]
         assert calls and all(("<event>" in u) == (scope == "event") for _, u in calls)
+
+
+# ---------------------------------------------------------------- citation post-check
+from pmem.qa.citations import check_citations  # noqa: E402
+
+
+def test_citation_postcheck_keeps_only_context_event_ids():
+    ctx = ["pr:7:merged", "c1"]
+    r = check_citations(["pr:7:merged", "docs.preview_workflow.status", "c9", "pr:7:merged"], ctx)
+    assert r["cited"] == ["pr:7:merged"] and r["cited_dropped"] == ["docs.preview_workflow.status", "c9"]
+    assert r["citations_invalid"] is False
+
+
+def test_citation_postcheck_normalizes_copied_header_only_to_context_ids():
+    ctx = ["pr:7:merged"]
+    r = check_citations(["[pr:7:merged | 2026-01-04T00:00:00Z | pr_merged | bob]", "pr:8:merged | 2026 | x"], ctx)
+    assert r["cited"] == ["pr:7:merged"] and r["cited_normalized"] == 1 and r["cited_dropped"] == ["pr:8:merged | 2026 | x"]
+
+
+def test_citation_postcheck_flags_when_nothing_survives_and_never_invents():
+    r = check_citations(["minijinja.contrib_path.status", "r000012"], ["c1"])
+    assert r == {"cited": [], "cited_dropped": ["minijinja.contrib_path.status", "r000012"], "cited_normalized": 0,
+                 "citations_invalid": True}
+    assert check_citations([], ["c1"])["citations_invalid"] is False  # no citation is not an invalid citation
+
+
+def test_record_contexts_put_event_ids_first():
+    m = ReconciledMemory(fake_client(), lookup=MetadataLookup())
+    for e in EVENTS:
+        m.ingest(e)
+    m.ingest(E.model_copy(update={"body": "FACT db=postgres"}))
+    t = m.context_for("what database? who merged PR #7?", "2026-01-05T00:00:00Z").text
+    rec_lines = [l for l in t.splitlines() if l.startswith("- ")]
+    assert rec_lines and all(l.startswith("- [events: ") for l in rec_lines)
+    assert "Cite only those event_ids" in t and "r0000" not in t

@@ -1,0 +1,172 @@
+{
+  "1_full_context": {
+    "accuracy": {
+      "overall": 0.6883,
+      "abstain": 0.3117,
+      "attribution": 0.6786,
+      "status": 0.7222,
+      "factual": 0.6154
+    },
+    "citations": {
+      "citations_raw": 78,
+      "invalid_citation_rate_raw": 0.1538,
+      "citation_dropped_rate": 0.0,
+      "citations_normalized": 12,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "1_full_context_uncapped": {
+    "accuracy": {
+      "overall": 0.9221,
+      "abstain": 0.0779,
+      "attribution": 0.8571,
+      "status": 0.9444,
+      "factual": 1.0
+    },
+    "citations": {
+      "citations_raw": 113,
+      "invalid_citation_rate_raw": 0.0619,
+      "citation_dropped_rate": 0.0,
+      "citations_normalized": 7,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "2_rolling_summary": {
+    "accuracy": {
+      "overall": 0.4026,
+      "abstain": 0.5974,
+      "attribution": 0.1071,
+      "status": 0.5833,
+      "factual": 0.5385
+    },
+    "citations": {
+      "citations_raw": 14,
+      "invalid_citation_rate_raw": 1.0,
+      "citation_dropped_rate": 1.0,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 10,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "3_rag": {
+    "accuracy": {
+      "overall": 0.9351,
+      "abstain": 0.0649,
+      "attribution": 0.8571,
+      "status": 1.0,
+      "factual": 0.9231
+    },
+    "citations": {
+      "citations_raw": 116,
+      "invalid_citation_rate_raw": 0.069,
+      "citation_dropped_rate": 0.0172,
+      "citations_normalized": 6,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "4_append_only (v1 format)": {
+    "accuracy": {
+      "overall": 0.4935,
+      "abstain": 0.4675,
+      "attribution": 0.0,
+      "status": 0.8056,
+      "factual": 0.6923
+    },
+    "citations": {
+      "citations_raw": 61,
+      "invalid_citation_rate_raw": 0.4262,
+      "citation_dropped_rate": 0.4262,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 14,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "4_append_only (v3 format)": {
+    "accuracy": {
+      "overall": 0.4545,
+      "abstain": 0.5195,
+      "attribution": 0.0,
+      "status": 0.8056,
+      "factual": 0.4615
+    },
+    "citations": {
+      "citations_raw": 49,
+      "invalid_citation_rate_raw": 0.0,
+      "citation_dropped_rate": 0.0,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "5_reconciled (v2)": {
+    "accuracy": {
+      "overall": 0.9351,
+      "abstain": 0.0649,
+      "attribution": 1.0,
+      "status": 1.0,
+      "factual": 0.6154
+    },
+    "citations": {
+      "citations_raw": 87,
+      "invalid_citation_rate_raw": 0.0805,
+      "citation_dropped_rate": 0.0805,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 4,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "5_reconciled (v3)": {
+    "accuracy": {
+      "overall": 0.9221,
+      "abstain": 0.0779,
+      "attribution": 1.0,
+      "status": 1.0,
+      "factual": 0.5385
+    },
+    "citations": {
+      "citations_raw": 80,
+      "invalid_citation_rate_raw": 0.0,
+      "citation_dropped_rate": 0.0,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "5_reconciled_nolookup (v2)": {
+    "accuracy": {
+      "overall": 0.4545,
+      "abstain": 0.5195,
+      "attribution": 0.0,
+      "status": 0.75,
+      "factual": 0.6154
+    },
+    "citations": {
+      "citations_raw": 57,
+      "invalid_citation_rate_raw": 0.2982,
+      "citation_dropped_rate": 0.2982,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 10,
+      "invalid_citation_rate_after": 0.0
+    }
+  },
+  "5_reconciled_nolookup (v3)": {
+    "accuracy": {
+      "overall": 0.4545,
+      "abstain": 0.5455,
+      "attribution": 0.0,
+      "status": 0.7778,
+      "factual": 0.5385
+    },
+    "citations": {
+      "citations_raw": 48,
+      "invalid_citation_rate_raw": 0.0,
+      "citation_dropped_rate": 0.0,
+      "citations_normalized": 0,
+      "rows_citations_invalid": 0,
+      "invalid_citation_rate_after": 0.0
+    }
+  }
+}
