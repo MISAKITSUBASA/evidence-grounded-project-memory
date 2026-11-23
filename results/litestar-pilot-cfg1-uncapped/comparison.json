@@ -1,0 +1,72 @@
+{
+  "uncapped": {
+    "2026-05-11T21:05:27Z": {
+      "n": 37,
+      "accuracy": 0.973,
+      "abstain_rate": 0.027,
+      "mean_input_tokens": 54929.0,
+      "max_input_tokens": 54948,
+      "answer_cost_usd_token_priced": 0.205
+    },
+    "2026-05-17T12:49:12Z": {
+      "n": 40,
+      "accuracy": 0.875,
+      "abstain_rate": 0.125,
+      "mean_input_tokens": 160373.3,
+      "max_input_tokens": 160396,
+      "answer_cost_usd_token_priced": 3.2185
+    }
+  },
+  "capped80k": {
+    "2026-05-11T21:05:27Z": {
+      "n": 37,
+      "accuracy": 0.973,
+      "abstain_rate": 0.027,
+      "mean_input_tokens": 54929.0,
+      "max_input_tokens": 54948,
+      "answer_cost_usd_token_priced": 0.205
+    },
+    "2026-05-17T12:49:12Z": {
+      "n": 40,
+      "accuracy": 0.425,
+      "abstain_rate": 0.575,
+      "mean_input_tokens": 85665.3,
+      "max_input_tokens": 85688,
+      "answer_cost_usd_token_priced": 0.3438
+    }
+  },
+  "rag": {
+    "2026-05-11T21:05:27Z": {
+      "n": 37,
+      "accuracy": 0.8649,
+      "abstain_rate": 0.1351,
+      "mean_input_tokens": 2184.6,
+      "max_input_tokens": 2622,
+      "answer_cost_usd_token_priced": 0.0099
+    },
+    "2026-05-17T12:49:12Z": {
+      "n": 40,
+      "accuracy": 1.0,
+      "abstain_rate": 0.0,
+      "mean_input_tokens": 2170.0,
+      "max_input_tokens": 2516,
+      "answer_cost_usd_token_priced": 0.0113
+    }
+  },
+  "uncapped_billed_usage": {
+    "answer:1_full_context_uncapped": {
+      "calls": 77,
+      "billed_usd": 3.218533,
+      "token_cost_usd": 3.423575,
+      "input_tokens": 8447304,
+      "output_tokens": 8036
+    },
+    "judge": {
+      "calls": 1,
+      "billed_usd": 6.2e-05,
+      "token_cost_usd": 6.2e-05,
+      "input_tokens": 564,
+      "output_tokens": 12
+    }
+  }
+}

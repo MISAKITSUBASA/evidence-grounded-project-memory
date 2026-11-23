@@ -1,0 +1,64 @@
+{
+  "5_reconciled": {
+    "n": 77,
+    "accuracy": 0.3506,
+    "abstain_rate": 0.6234,
+    "stale_rate_on_changed": 0.125,
+    "accuracy_changed": 0.5,
+    "accuracy_unchanged": 0.3115,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.5385,
+      "workflow": 0.5556
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 164172,
+    "answer_output_tokens": 4406,
+    "mean_context_tokens_est": 1771.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.5106,
+    "answer_cost_usd": 0.01862,
+    "extract_tokens_in_out_incl_cache": [
+      202024,
+      14108
+    ],
+    "llm_usage_by_tag": {
+      "answer:5_reconciled": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.01862,
+        "input_tokens": 164172,
+        "output_tokens": 4406
+      },
+      "extract": {
+        "calls": 100,
+        "billed_usd": 0,
+        "token_cost_usd": 0.027256,
+        "input_tokens": 202024,
+        "output_tokens": 14108
+      },
+      "judge": {
+        "calls": 2,
+        "billed_usd": 0,
+        "token_cost_usd": 0.000123,
+        "input_tokens": 1116,
+        "output_tokens": 22
+      },
+      "relate": {
+        "calls": 975,
+        "billed_usd": 0,
+        "token_cost_usd": 0.074225,
+        "input_tokens": 637884,
+        "output_tokens": 20873
+      },
+      "verify": {
+        "calls": 104,
+        "billed_usd": 0,
+        "token_cost_usd": 0.003659,
+        "input_tokens": 31907,
+        "output_tokens": 936
+      }
+    }
+  }
+}
