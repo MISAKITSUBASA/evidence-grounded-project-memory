@@ -127,29 +127,33 @@ def probe_questions(rc, evs):
 
 
 def run_rag(client, rc, evs, cfg):
+    """Config (3) answers on the stage-2 auto-labelled factual questions (manual pilot questions are not written yet)."""
+    from pmem.qa.questions import load
+    qs = load(Path("data/questions") / f"{rc['id']}_pilot_auto.jsonl")
     rag = RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"], chunk_tokens=cfg["chunk_tokens"],
               model=cfg["embedding_model"])
     for e in evs:
         rag.ingest(e)
     rows = []
-    for cp in rc["pilot"]["checkpoints"]:
-        for q in probe_questions(rc, [e for e in evs if e.seq <= cp["seq"]]):
-            ctx = rag.context_for(q, cp["as_of"])
-            r = answer(client, rc["name"], q, cp["as_of"], ctx, tag="answer_rag")
-            rows.append({"checkpoint": cp["as_of"], "question": q, "context_tokens_est": ctx.tokens,
-                         "retrieved": ctx.source_event_ids, "answer": r.parsed, "input_tokens": r.input_tokens,
-                         "output_tokens": r.output_tokens, "cost_usd": 0.0 if r.cached else r.cost_usd,
-                         "cached": r.cached, "latency_s": round(r.latency_s, 2)})
-            print(f"  [{cp['as_of']}] in={r.input_tokens} out={r.output_tokens} ${r.cost_usd:.5f} :: {q[:70]}", file=sys.stderr)
+    for q in qs:
+        ctx = rag.context_for(q.question, q.checkpoint)
+        r = answer(client, rc["name"], q.question, q.checkpoint, ctx, tag="answer_rag")
+        rows.append({"qid": q.qid, "template": q.template, "checkpoint": q.checkpoint, "gold": q.answer,
+                     "context_tokens_est": ctx.tokens, "retrieved": ctx.source_event_ids, "answer": r.parsed,
+                     "input_tokens": r.input_tokens, "output_tokens": r.output_tokens,
+                     "cost_usd": 0.0 if r.cached else r.cost_usd, "cached": r.cached, "latency_s": round(r.latency_s, 2)})
+        print(f"  {q.qid} in={r.input_tokens} out={r.output_tokens} ${r.cost_usd:.5f}", file=sys.stderr)
     n = len(rows)
-    summary = {"questions": n, "input_tokens": sum(r["input_tokens"] for r in rows),
+    summary = {"questions": n, "question_source": f"data/questions/{rc['id']}_pilot_auto.jsonl (auto_git factual)",
+               "input_tokens": sum(r["input_tokens"] for r in rows),
                "output_tokens": sum(r["output_tokens"] for r in rows),
                "cost_usd_this_run": round(sum(r["cost_usd"] for r in rows), 6),
                "mean_cost_per_question_usd": round(sum(r["cost_usd"] for r in rows) / n, 6) if n else 0,
                "mean_input_tokens_per_question": round(sum(r["input_tokens"] for r in rows) / n, 1) if n else 0,
+               "mean_output_tokens_per_question": round(sum(r["output_tokens"] for r in rows) / n, 1) if n else 0,
                "chunks_indexed": len(rag.chunks),
-               "note": "cost probes written mechanically by the agent; answers are not graded"}
-    (OUT / f"{rc['id']}_rag_probe.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+               "note": "cost measurement only; answers are not graded here (judge is stage 3)"}
+    (OUT / f"{rc['id']}_rag_answers.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     (OUT / f"{rc['id']}_rag_summary.json").write_text(json.dumps(summary, indent=2))
     return summary
 

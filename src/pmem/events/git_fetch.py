@@ -78,3 +78,19 @@ def changed_files(repo: Path, sha: str) -> list[str]:
 
 def commit_diff(repo: Path, sha: str) -> str:
     return git(repo, "show", "--first-parent", "--format=", "--patch", "--no-color", sha)
+
+
+def name_status(repo: Path, sha: str) -> list[tuple[str, str]]:
+    """[(status, path)] for the change ``sha`` brought onto the branch; renames become D old + A new."""
+    out = git(repo, "show", "--first-parent", "--format=", "--name-status", "-M", sha)
+    res: list[tuple[str, str]] = []
+    for line in out.splitlines():
+        parts = line.split("\t")
+        if not parts or not parts[0]:
+            continue
+        st = parts[0][0]
+        if st == "R" and len(parts) == 3:
+            res += [("D", parts[1]), ("A", parts[2])]
+        elif len(parts) >= 2:
+            res.append((st, parts[-1]))
+    return res
