@@ -4,7 +4,9 @@ Per event: PR lifecycle (guardrail iv) -> extract (shared stream) -> verify (gua
 relate (n samples) -> rules -> apply. Every decision is written to audit_log.
 
 Ablation switches: ``rule_mode`` ("rules" | "llm_only", ablation A), ``verify_evidence`` (ablation B),
-``tau`` and ``n_samples`` (ablation C).
+``tau`` and ``n_samples`` (ablation C), ``verify_scope`` ("event" | "span", what the entailment check reads) and
+``lookup`` (guardrail i: deterministic git/PR metadata facts for attribution and status questions; ``None`` is the
+"5_reconciled_nolookup" ablation).
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from pmem.llm import LLMClient
 
 from .candidates import candidates
 from .extract import Claim
+from .lookup import MetadataLookup
 from .relate import relate
 from .retrieve import rank
 from .rules import Decision, NewEvidence, OldRecord, decide, decide_llm_only
@@ -48,17 +51,23 @@ class ReconciledMemory:
 
     def __init__(self, client: LLMClient, stream: ClaimStream | None = None, *, embed_fn=None, tau: float = 2 / 3,
                  n_samples: int = 3, rule_mode: str = "rules", verify_evidence: bool = True, budget_tokens: int = 2000,
-                 store: MemoryStore | None = None, repo: str = ""):
+                 store: MemoryStore | None = None, repo: str = "", verify_scope: str = "event",
+                 lookup: MetadataLookup | None = None, name: str | None = None):
         self.client = client
         self.stream = stream or ClaimStream(client)
         self.embed_fn, self.tau, self.n, self.rule_mode = embed_fn, tau, n_samples, rule_mode
         self.verify_evidence, self.budget, self.repo = verify_evidence, budget_tokens, repo
+        self.verify_scope, self.lookup = verify_scope, lookup
+        if name:
+            self.name = name
         self.store = store or MemoryStore()
         self.pending: dict[str, Pending] = {}  # proposed record -> the active record it would replace
         self.cost = 0.0
 
     # ------------------------------------------------------------------ ingest
     def ingest(self, e: Event) -> None:
+        if self.lookup is not None:
+            self.lookup.ingest(e)
         self._pr_lifecycle(e)
         for c in self.stream.claims(e):
             self._reconcile(c, e)
@@ -100,7 +109,7 @@ class ReconciledMemory:
     def _reconcile(self, c: Claim, e: Event) -> None:
         cj = c.model_dump()
         if self.verify_evidence:
-            ok, why = verify(c, e, self.client)
+            ok, why = verify(c, e, self.client, scope=self.verify_scope)
             if not ok:
                 self.store.audit(e.seq, e.event_id, cj, None, None, None, "REJECT", why)
                 return
@@ -161,8 +170,16 @@ class ReconciledMemory:
         idx = rank(question, items, self.budget, self.embed_fn)
         text = "\n".join(items[i][1] for i in idx)
         ids = list(dict.fromkeys(eid for i in idx for eid in recs[i].evidence[:3]))
+        if self.lookup is not None:  # guardrail (i): facts from the event stream, never from extracted records
+            facts, fact_ids = self.lookup.render(question, as_of)
+            if facts:
+                text = f"{facts}\n\nMemory records:\n{text}" if text else facts
+                ids = list(dict.fromkeys(fact_ids + ids))
         return ContextBundle(text, ids, est_tokens(text))
 
 
-def make_full_system(client: LLMClient, cfg: dict, embed_fn) -> ReconciledMemory:
-    return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"])
+def make_full_system(client: LLMClient, cfg: dict, embed_fn, *, use_lookup: bool = True, name_status=None,
+                     name: str | None = None) -> ReconciledMemory:
+    return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"],
+                            verify_scope=cfg.get("verify_scope", "event"),
+                            lookup=MetadataLookup(name_status) if use_lookup else None, name=name)

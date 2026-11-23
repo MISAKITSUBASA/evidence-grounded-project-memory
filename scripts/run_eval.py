@@ -23,14 +23,15 @@ from pmem.eval.run import run
 from pmem.events.store import EventStore
 from pmem.llm import LLMClient, count_tokens, load_config, load_dotenv
 from pmem.memory.stream import ClaimStream
+from pmem.qa.autolabel import git_name_status
 from pmem.qa.questions import load
 
 
 NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapped", "2": "2_rolling_summary", "3": "3_rag",
-         "4": "4_append_only", "5": "5_reconciled"}
+         "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup"}
 
 
-def make_systems(names, client, cfg, events_meta=None):
+def make_systems(names, client, cfg, name_status=None):
     def emb(texts, query=False):
         return embed(texts, cfg["embedding_model"], query=query)
 
@@ -46,7 +47,8 @@ def make_systems(names, client, cfg, events_meta=None):
     }
     try:
         from pmem.memory.pipeline import make_full_system  # stage 4
-        table["5"] = lambda: make_full_system(client, cfg, emb)
+        table["5"] = lambda: make_full_system(client, cfg, emb, name_status=name_status)
+        table["5n"] = lambda: make_full_system(client, cfg, emb, use_lookup=False, name="5_reconciled_nolookup")
     except ImportError:
         pass
     return {NAMES[n]: table[n] for n in names}
@@ -61,12 +63,15 @@ def main() -> int:
     ap.add_argument("--run-id")
     ap.add_argument("--allow-large", action="store_true")
     ap.add_argument("--limit-questions", type=int)
+    ap.add_argument("--verify-scope", choices=["event", "span"], help="override verify_scope from the config")
     a = ap.parse_args()
     if a.window != "pilot" and not a.allow_large:
         print("refusing: non-pilot windows need --allow-large (get the members' go-ahead first)", file=sys.stderr)
         return 2
     load_dotenv(".env")
     cfg = load_config()
+    if a.verify_scope:
+        cfg["verify_scope"] = a.verify_scope
     rc = next(r for r in yaml.safe_load(Path("configs/repos.yaml").read_text())["repos"] if r["id"] == a.repo)
     w = rc[a.window]
     store = EventStore(Path("data/events") / f"{a.repo}.sqlite")
@@ -76,7 +81,9 @@ def main() -> int:
         qs = qs[: a.limit_questions]
     run_id = a.run_id or f"{a.repo}-{a.window}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     client = LLMClient(cfg, run_id=run_id)
-    systems = make_systems(a.configs.split(","), client, cfg)
+    git_dir = Path("data/raw") / rc["name"].replace("/", "__") / "git"  # read-only: git show --name-status
+    name_status = git_name_status(git_dir) if git_dir.exists() else None
+    systems = make_systems(a.configs.split(","), client, cfg, name_status)
     summary = run(run_id, rc["name"], events, qs, systems, client, client, config_snapshot=cfg,
                   log=lambda m: print(m, file=sys.stderr))
     print(f"results/{run_id}/summary.json; spent in scope {client.spent():.4f} USD")

@@ -1,0 +1,220 @@
+{
+  "accuracy": {
+    "3_rag": {
+      "n": 77,
+      "overall": 0.9351,
+      "abstain": 0.0649,
+      "attribution": 0.8571,
+      "n_attribution": 28,
+      "status": 1.0,
+      "n_status": 36,
+      "factual": 0.9231,
+      "n_factual": 13
+    },
+    "4_append_only": {
+      "n": 77,
+      "overall": 0.4935,
+      "abstain": 0.4675,
+      "attribution": 0.0,
+      "n_attribution": 28,
+      "status": 0.8056,
+      "n_status": 36,
+      "factual": 0.6923,
+      "n_factual": 13
+    },
+    "5_reconciled_v1 (span verifier, no lookup)": {
+      "n": 77,
+      "overall": 0.3506,
+      "abstain": 0.6234,
+      "attribution": 0.0,
+      "n_attribution": 28,
+      "status": 0.5556,
+      "n_status": 36,
+      "factual": 0.5385,
+      "n_factual": 13
+    },
+    "5_reconciled_nolookup (event verifier)": {
+      "n": 77,
+      "overall": 0.4545,
+      "abstain": 0.5195,
+      "attribution": 0.0,
+      "n_attribution": 28,
+      "status": 0.75,
+      "n_status": 36,
+      "factual": 0.6154,
+      "n_factual": 13
+    },
+    "5_reconciled (event verifier + lookup)": {
+      "n": 77,
+      "overall": 0.9351,
+      "abstain": 0.0649,
+      "attribution": 1.0,
+      "n_attribution": 28,
+      "status": 1.0,
+      "n_status": 36,
+      "factual": 0.6154,
+      "n_factual": 13
+    }
+  },
+  "reconciliation": {
+    "v1_span_verifier": {
+      "decisions": {
+        "ADD_EVIDENCE": 39,
+        "ADD_NEW": 21,
+        "ADD_PROPOSED not_merged": 1,
+        "CLOSE_PROPOSED": 1,
+        "FLAG low_confidence": 1,
+        "FLAG lower_authority": 1,
+        "PROMOTE": 5,
+        "REJECT not_entailed": 50,
+        "SUPERSEDE": 4
+      },
+      "final_record_status": {
+        "superseded": 5,
+        "active": 19,
+        "flagged": 2,
+        "proposed": 2
+      }
+    },
+    "v2_event_verifier": {
+      "decisions": {
+        "ADD_EVIDENCE": 55,
+        "ADD_NEW": 27,
+        "ADD_PROPOSED not_merged": 10,
+        "CLOSE_PROPOSED": 2,
+        "FLAG low_confidence": 1,
+        "FLAG not_later,lower_authority": 1,
+        "FLAG not_later,lower_authority,low_confidence": 1,
+        "PROMOTE": 9,
+        "PROMOTED_FLAG": 2,
+        "REJECT not_entailed": 12,
+        "SUPERSEDE": 10
+      },
+      "final_record_status": {
+        "superseded": 12,
+        "active": 29,
+        "proposed": 4,
+        "flagged": 5
+      }
+    }
+  },
+  "summary_v2": {
+    "5_reconciled": {
+      "n": 77,
+      "accuracy": 0.9351,
+      "abstain_rate": 0.0649,
+      "stale_rate_on_changed": 0.0,
+      "accuracy_changed": 1.0,
+      "accuracy_unchanged": 0.918,
+      "n_changed": 16,
+      "accuracy_by_category": {
+        "attribution": 1.0,
+        "impl_status": 0.6154,
+        "workflow": 1.0
+      },
+      "attribution_accuracy": 1.0,
+      "answer_input_tokens": 191064,
+      "answer_output_tokens": 6084,
+      "mean_context_tokens_est": 2099.9,
+      "truncated_contexts": 0,
+      "cited_valid_share": 0.9195,
+      "answer_cost_usd": 0.022148,
+      "extract_tokens_in_out_incl_cache": [
+        202024,
+        14108
+      ],
+      "llm_usage_by_tag": {
+        "answer:5_reconciled": {
+          "calls": 77,
+          "billed_usd": 0.022148,
+          "token_cost_usd": 0.022148,
+          "input_tokens": 191064,
+          "output_tokens": 6084
+        },
+        "extract": {
+          "calls": 100,
+          "billed_usd": 0,
+          "token_cost_usd": 0.027256,
+          "input_tokens": 202024,
+          "output_tokens": 14108
+        },
+        "relate": {
+          "calls": 1641,
+          "billed_usd": 0.102958,
+          "token_cost_usd": 0.129296,
+          "input_tokens": 1076163,
+          "output_tokens": 43359
+        },
+        "verify": {
+          "calls": 104,
+          "billed_usd": 0.018554,
+          "token_cost_usd": 0.018554,
+          "input_tokens": 180860,
+          "output_tokens": 936
+        }
+      }
+    },
+    "5_reconciled_nolookup": {
+      "n": 77,
+      "accuracy": 0.4545,
+      "abstain_rate": 0.5195,
+      "stale_rate_on_changed": 0.125,
+      "accuracy_changed": 0.5625,
+      "accuracy_unchanged": 0.4262,
+      "n_changed": 16,
+      "accuracy_by_category": {
+        "attribution": 0.0,
+        "impl_status": 0.6154,
+        "workflow": 0.75
+      },
+      "attribution_accuracy": 0.0,
+      "answer_input_tokens": 181253,
+      "answer_output_tokens": 8194,
+      "mean_context_tokens_est": 1977.1,
+      "truncated_contexts": 0,
+      "cited_valid_share": 0.7018,
+      "answer_cost_usd": 0.022222,
+      "extract_tokens_in_out_incl_cache": [
+        202024,
+        14108
+      ],
+      "llm_usage_by_tag": {
+        "answer:5_reconciled_nolookup": {
+          "calls": 77,
+          "billed_usd": 0.017487,
+          "token_cost_usd": 0.022222,
+          "input_tokens": 181253,
+          "output_tokens": 8194
+        },
+        "extract": {
+          "calls": 100,
+          "billed_usd": 0,
+          "token_cost_usd": 0.027256,
+          "input_tokens": 202024,
+          "output_tokens": 14108
+        },
+        "judge": {
+          "calls": 2,
+          "billed_usd": 6.3e-05,
+          "token_cost_usd": 0.000122,
+          "input_tokens": 1112,
+          "output_tokens": 22
+        },
+        "relate": {
+          "calls": 1641,
+          "billed_usd": 0,
+          "token_cost_usd": 0.129296,
+          "input_tokens": 1076163,
+          "output_tokens": 43359
+        },
+        "verify": {
+          "calls": 104,
+          "billed_usd": 0,
+          "token_cost_usd": 0.018554,
+          "input_tokens": 180860,
+          "output_tokens": 936
+        }
+      }
+    }
+  }
+}

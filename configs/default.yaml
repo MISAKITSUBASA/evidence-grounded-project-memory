@@ -28,5 +28,8 @@ retrieval_top_k: 8
 context_budget_tokens: 2000   # same retrieval budget for configs (3)(4)(5)
 full_context_max_tokens: 80000   # config (1): estimated tokens; real prompts must stay under the 100k price tier
 chunk_tokens: 400
+# Config (5) evidence verifier: what the LLM entailment check reads. "event" (whole event, truncated) or "span"
+# (quoted span only; the original strict check). The verbatim-span check runs in both modes.
+verify_scope: event
 embedding_model: BAAI/bge-small-en-v1.5
 seed: 0

@@ -1,0 +1,119 @@
+{
+  "5_reconciled": {
+    "n": 77,
+    "accuracy": 0.9351,
+    "abstain_rate": 0.0649,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 1.0,
+    "accuracy_unchanged": 0.918,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 1.0,
+      "impl_status": 0.6154,
+      "workflow": 1.0
+    },
+    "attribution_accuracy": 1.0,
+    "answer_input_tokens": 191064,
+    "answer_output_tokens": 6084,
+    "mean_context_tokens_est": 2099.9,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.9195,
+    "answer_cost_usd": 0.022148,
+    "extract_tokens_in_out_incl_cache": [
+      202024,
+      14108
+    ],
+    "llm_usage_by_tag": {
+      "answer:5_reconciled": {
+        "calls": 77,
+        "billed_usd": 0.022148,
+        "token_cost_usd": 0.022148,
+        "input_tokens": 191064,
+        "output_tokens": 6084
+      },
+      "extract": {
+        "calls": 100,
+        "billed_usd": 0,
+        "token_cost_usd": 0.027256,
+        "input_tokens": 202024,
+        "output_tokens": 14108
+      },
+      "relate": {
+        "calls": 1641,
+        "billed_usd": 0.102958,
+        "token_cost_usd": 0.129296,
+        "input_tokens": 1076163,
+        "output_tokens": 43359
+      },
+      "verify": {
+        "calls": 104,
+        "billed_usd": 0.018554,
+        "token_cost_usd": 0.018554,
+        "input_tokens": 180860,
+        "output_tokens": 936
+      }
+    }
+  },
+  "5_reconciled_nolookup": {
+    "n": 77,
+    "accuracy": 0.4545,
+    "abstain_rate": 0.5195,
+    "stale_rate_on_changed": 0.125,
+    "accuracy_changed": 0.5625,
+    "accuracy_unchanged": 0.4262,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.6154,
+      "workflow": 0.75
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 181253,
+    "answer_output_tokens": 8194,
+    "mean_context_tokens_est": 1977.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.7018,
+    "answer_cost_usd": 0.022222,
+    "extract_tokens_in_out_incl_cache": [
+      202024,
+      14108
+    ],
+    "llm_usage_by_tag": {
+      "answer:5_reconciled_nolookup": {
+        "calls": 77,
+        "billed_usd": 0.017487,
+        "token_cost_usd": 0.022222,
+        "input_tokens": 181253,
+        "output_tokens": 8194
+      },
+      "extract": {
+        "calls": 100,
+        "billed_usd": 0,
+        "token_cost_usd": 0.027256,
+        "input_tokens": 202024,
+        "output_tokens": 14108
+      },
+      "judge": {
+        "calls": 2,
+        "billed_usd": 6.3e-05,
+        "token_cost_usd": 0.000122,
+        "input_tokens": 1112,
+        "output_tokens": 22
+      },
+      "relate": {
+        "calls": 1641,
+        "billed_usd": 0,
+        "token_cost_usd": 0.129296,
+        "input_tokens": 1076163,
+        "output_tokens": 43359
+      },
+      "verify": {
+        "calls": 104,
+        "billed_usd": 0,
+        "token_cost_usd": 0.018554,
+        "input_tokens": 180860,
+        "output_tokens": 936
+      }
+    }
+  }
+}
