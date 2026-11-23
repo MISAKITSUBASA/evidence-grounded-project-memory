@@ -1,0 +1,90 @@
+"""Main evaluation loop (PROJECT_GUIDE.md §5 stage 3/6).
+
+For each configuration: feed the event stream in seq order; right after the event at a checkpoint's seq is
+ingested, ask every question for that checkpoint. A configuration therefore never holds an event after the
+checkpoint, and every configuration also filters by ``as_of`` itself.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+from typing import Callable
+
+from pmem.events.schema import Event
+from pmem.llm import LLMClient
+from pmem.qa.answer import answer
+from pmem.qa.judge import grade
+from pmem.qa.questions import Question
+
+from .metrics import summarize
+
+
+def run_config(system, events: list[Event], questions: list[Question], client: LLMClient, repo: str,
+               judge_client: LLMClient | None, log=print) -> list[dict]:
+    by_seq: dict[int, list[Question]] = defaultdict(list)
+    last_seq = events[-1].seq if events else -1
+    for q in questions:
+        by_seq[q.checkpoint_seq if q.checkpoint_seq is not None else last_seq].append(q)
+    ts_of = {e.event_id: e.ts for e in events}
+    rows = []
+    for e in events:
+        system.ingest(e)
+        for q in by_seq.get(e.seq, []):
+            ctx = system.context_for(q.question, q.checkpoint)
+            r = answer(client, repo, q.question, q.checkpoint, ctx, tag=f"answer:{system.name}")
+            label, method = grade(judge_client, q, r.parsed)
+            cited = list((r.parsed or {}).get("evidence_event_ids", []) or [])
+            rows.append({
+                "config": system.name, "qid": q.qid, "checkpoint": q.checkpoint, "category": q.category,
+                "template": q.template, "answer_changed": q.answer_changed, "gold": q.answer,
+                "pred": (r.parsed or {}).get("answer"), "unknown": (r.parsed or {}).get("unknown"),
+                "label": label, "judge_method": method, "cited": cited,
+                "cited_ok": {i: (i in ts_of and ts_of[i] <= q.checkpoint) for i in cited},
+                "context_tokens": ctx.tokens, "truncated": ctx.truncated, "context_event_ids": ctx.source_event_ids,
+                "answer_input_tokens": r.input_tokens, "answer_output_tokens": r.output_tokens,
+                "answer_cost_usd": r.cost_usd, "context_build_cost_usd": ctx.llm_cost_usd,
+            })
+            log(f"  {system.name} {q.qid} {label:9s} ({method})")
+    return rows
+
+
+def git_sha() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def run(
+    run_id: str, repo: str, events: list[Event], questions: list[Question],
+    systems: dict[str, Callable[[], object]], client: LLMClient, judge_client: LLMClient | None,
+    out_root: Path = Path("results"), config_snapshot: dict | None = None, log=print,
+) -> dict:
+    out = out_root / run_id
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps({
+        "run_id": run_id, "repo": repo, "git_sha": git_sha(), "started": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "configs": list(systems), "n_events": len(events), "n_questions": len(questions),
+        "event_seq_range": [events[0].seq, events[-1].seq] if events else None, "config": config_snapshot or {},
+    }, indent=2))
+    summary = {}
+    for name, make in systems.items():
+        system = make()
+        rows = run_config(system, events, questions, client, repo, judge_client, log)
+        (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        s = summarize(rows)
+        s["cited_valid_share"] = (round(sum(v for r in rows for v in r["cited_ok"].values()) /
+                                        max(sum(len(r["cited_ok"]) for r in rows), 1), 4))
+        s["answer_cost_usd"] = round(sum(r["answer_cost_usd"] for r in rows), 6)
+        s["memory_build_cost_usd"] = round(getattr(system, "cost", 0.0) + getattr(getattr(system, "stream", None), "cost", 0.0), 6)
+        stream = getattr(system, "stream", None)
+        if stream is not None:
+            s["extract_tokens_in_out_incl_cache"] = [stream.input_tokens, stream.output_tokens]
+        summary[name] = s
+        log(f"{name}: accuracy={s['accuracy']} stale={s['stale_rate_on_changed']} n={s['n']}")
+    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+    return summary

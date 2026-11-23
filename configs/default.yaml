@@ -25,7 +25,8 @@ pricing:
 
 tau: 0.6667            # D6 default (2 of 3 samples agree)
 retrieval_top_k: 8
-context_budget_tokens: 2000
+context_budget_tokens: 2000   # same retrieval budget for configs (3)(4)(5)
+full_context_max_tokens: 80000   # config (1): estimated tokens; real prompts must stay under the 100k price tier
 chunk_tokens: 400
 embedding_model: BAAI/bge-small-en-v1.5
 seed: 0

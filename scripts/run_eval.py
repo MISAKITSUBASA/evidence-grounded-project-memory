@@ -1,0 +1,88 @@
+#!/usr/bin/env python
+"""Run configurations on a repo window and write results/<run_id>/.
+
+    python scripts/run_eval.py --repo litestar --window pilot --configs 0,1,2,3,4 \
+        --questions data/questions/litestar_pilot_auto.jsonl [--questions data/questions/litestar.jsonl]
+
+Any window other than ``pilot`` is refused unless --allow-large is given (cost guard).
+"""
+import argparse
+import datetime as dt
+import sys
+from pathlib import Path
+
+import yaml
+
+from pmem.baselines.append_only import AppendOnly
+from pmem.baselines.full_context import FullContext
+from pmem.baselines.no_memory import NoMemory
+from pmem.baselines.rag import RAG
+from pmem.baselines.rolling_summary import RollingSummary
+from pmem.embed import embed
+from pmem.eval.run import run
+from pmem.events.store import EventStore
+from pmem.llm import LLMClient, load_config, load_dotenv
+from pmem.memory.stream import ClaimStream
+from pmem.qa.questions import load
+
+
+NAMES = {"0": "0_no_memory", "1": "1_full_context", "2": "2_rolling_summary", "3": "3_rag",
+         "4": "4_append_only", "5": "5_reconciled"}
+
+
+def make_systems(names, client, cfg, events_meta=None):
+    def emb(texts, query=False):
+        return embed(texts, cfg["embedding_model"], query=query)
+
+    table = {
+        "0": lambda: NoMemory(),
+        "1": lambda: FullContext(max_tokens=cfg.get("full_context_max_tokens", 90_000)),
+        "2": lambda: RollingSummary(client, every=20, max_tokens=1500),
+        "3": lambda: RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"],
+                         chunk_tokens=cfg["chunk_tokens"], model=cfg["embedding_model"]),
+        "4": lambda: AppendOnly(ClaimStream(client), budget_tokens=cfg["context_budget_tokens"], embed_fn=emb),
+    }
+    try:
+        from pmem.memory.pipeline import make_full_system  # stage 4
+        table["5"] = lambda: make_full_system(client, cfg, emb)
+    except ImportError:
+        pass
+    return {NAMES[n]: table[n] for n in names}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--window", default="pilot")
+    ap.add_argument("--configs", default="0,1,2,3,4")
+    ap.add_argument("--questions", action="append", required=True)
+    ap.add_argument("--run-id")
+    ap.add_argument("--allow-large", action="store_true")
+    ap.add_argument("--limit-questions", type=int)
+    a = ap.parse_args()
+    if a.window != "pilot" and not a.allow_large:
+        print("refusing: non-pilot windows need --allow-large (get the members' go-ahead first)", file=sys.stderr)
+        return 2
+    load_dotenv(".env")
+    cfg = load_config()
+    rc = next(r for r in yaml.safe_load(Path("configs/repos.yaml").read_text())["repos"] if r["id"] == a.repo)
+    w = rc[a.window]
+    store = EventStore(Path("data/events") / f"{a.repo}.sqlite")
+    events = store.by_seq_range(rc["name"], w["start_seq"], w["end_seq"] + 1, rc["fetched_at"])
+    qs = [q for f in a.questions for q in load(f)]
+    if a.limit_questions:
+        qs = qs[: a.limit_questions]
+    run_id = a.run_id or f"{a.repo}-{a.window}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    client = LLMClient(cfg, run_id=run_id)
+    systems = make_systems(a.configs.split(","), client, cfg)
+    summary = run(run_id, rc["name"], events, qs, systems, client, client, config_snapshot=cfg,
+                  log=lambda m: print(m, file=sys.stderr))
+    print(f"results/{run_id}/summary.json; spent in scope {client.spent():.4f} USD")
+    for k, v in summary.items():
+        print(f"{k:20s} acc={v['accuracy']} stale={v['stale_rate_on_changed']} abstain={v['abstain_rate']} "
+              f"ctx_tok={v['mean_context_tokens_est']} trunc={v['truncated_contexts']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -24,6 +24,8 @@ def chunk_event(e: Event, chunk_tokens: int = 400) -> list[str]:
 
 
 class RAG:
+    name = "3_rag"
+
     def __init__(self, top_k: int = 8, budget_tokens: int = 2000, chunk_tokens: int = 400, model: str = DEFAULT_MODEL):
         self.top_k, self.budget, self.chunk_tokens, self.model = top_k, budget_tokens, chunk_tokens, model
         self.chunks: list[tuple[str, str, str]] = []  # (event_id, ts, text)

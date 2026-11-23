@@ -40,7 +40,10 @@ def test_rag_never_returns_future_events(monkeypatch):
 def test_chunks_respect_size():
     e = ev("big", "2026-01-01T00:00:00Z", "x" * 5000)
     chunks = chunk_event(e, chunk_tokens=400)
-    assert len(chunks) == 4 and all(len(c) <= 1600 for c in chunks) and all(c.startswith("[big |") for c in chunks)
+    from pmem.baselines.base import CHARS_PER_TOKEN
+    limit = int(400 * CHARS_PER_TOKEN)
+    assert all(len(c) <= limit for c in chunks) and all(c.startswith("[big |") for c in chunks)
+    assert sum(len(c.split("\n", 1)[1]) for c in chunks) == 5000
 
 
 class SeqBackend:
