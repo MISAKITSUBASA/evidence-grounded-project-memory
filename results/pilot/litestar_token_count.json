@@ -1,0 +1,10 @@
+{
+  "window_events": 100,
+  "window_text_chars": 325872,
+  "window_tokens_counted": 155573,
+  "chars_per_token": 2.095,
+  "all_events_text_chars": 8264493,
+  "all_events_tokens_est": 3945512,
+  "mean_tokens_per_event_window": 1555.7,
+  "method": "messages.count_tokens on each event's text (minus a 1-char baseline); repo total scaled by the window ratio"
+}

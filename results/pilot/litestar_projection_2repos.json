@@ -1,0 +1,46 @@
+{
+  "measured": {
+    "extract_cost_per_event_usd": 0.000262,
+    "claims_per_event": 1.17,
+    "answer_cost_per_question_usd_rag": 0.000419,
+    "answer_input_tokens_per_question_rag": 3666.8,
+    "tokens_per_event": 1555.7
+  },
+  "assumptions": {
+    "events_per_repo": 800,
+    "checkpoints": 5,
+    "questions_per_repo": 225,
+    "runs": 3,
+    "candidate_pairs_per_claim": 2.0,
+    "relate_samples": 3,
+    "relate_call_input_tokens": 1500,
+    "relate_call_output_tokens": 60,
+    "verify_calls_per_claim": 1.0,
+    "verify_call_input_tokens": 600,
+    "summary_every_events": 20,
+    "summary_tokens": 1500,
+    "judge_share_needing_llm": 0.5,
+    "judge_call_input_tokens": 400,
+    "no_memory_answer_cost_ratio": 0.1,
+    "full_context_cap_tokens": 100000,
+    "context_window_tokens": 1000000,
+    "ablation_tau_extra_samples": 2,
+    "ablation_answer_variants": 4
+  },
+  "per_repo_usd": {
+    "extraction (measured unit cost)": 0.21,
+    "relation classification x runs (assumed)": 3.033,
+    "evidence verification (assumed)": 0.066,
+    "rolling summary": 0.16,
+    "answers configs 2-5 (measured unit cost)": 0.377,
+    "answers config 0": 0.009,
+    "judge": 0.044,
+    "ablations A/B/C": 1.051,
+    "answers config 1, capped at 100k tokens": 2.261,
+    "answers config 1, uncapped": 78.561
+  },
+  "total_per_repo_usd_with_capped_full_context": 7.21,
+  "total_per_repo_usd_with_uncapped_full_context": 83.51,
+  "total_2_repos_usd_capped": 14.42,
+  "total_2_repos_usd_uncapped": 167.02
+}

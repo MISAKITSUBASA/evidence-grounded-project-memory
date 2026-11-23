@@ -1,0 +1,12 @@
+{
+  "questions": 77,
+  "question_source": "data/questions/litestar_pilot_auto.jsonl (auto_git factual)",
+  "input_tokens": 282345,
+  "output_tokens": 8107,
+  "cost_usd_this_run": 0.032288,
+  "mean_cost_per_question_usd": 0.000419,
+  "mean_input_tokens_per_question": 3666.8,
+  "mean_output_tokens_per_question": 105.3,
+  "chunks_indexed": 282,
+  "note": "cost measurement only; answers are not graded here (judge is stage 3)"
+}
