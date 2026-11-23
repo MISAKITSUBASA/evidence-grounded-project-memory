@@ -58,8 +58,10 @@ def grade(client: LLMClient | None, q: Question, parsed: dict | None) -> tuple[s
     if not parsed:
         return "incorrect", "unparsable"
     pred = str(parsed.get("answer", ""))
-    if parsed.get("unknown") or norm(pred) in ("unknown", "i dont know", "not known", ""):
+    if norm(pred) in ("unknown", "i dont know", "not known", "") or (
+            parsed.get("unknown") and len(norm(pred).split()) <= 3 and "unknown" in norm(pred)):
         return "abstain", "unknown_flag"
+    # a substantive answer is graded even if the model also set unknown=true
     if q.category != "decision":
         lab = string_grade(q, pred)
         if lab is not None:

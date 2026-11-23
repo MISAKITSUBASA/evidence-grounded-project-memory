@@ -109,3 +109,9 @@ def test_run_writes_results_and_never_answers_from_future(tmp_path, monkeypatch)
     for name in ["1_full_context", "2_rolling_summary", "3_rag", "4_append_only"]:
         assert summ[name]["accuracy"] == 1.0, name
     assert summ["0_no_memory"]["accuracy"] == 0.0
+
+
+def test_unknown_flag_with_substantive_answer_is_graded():
+    q = Q(answer="no", previous_answers=[PreviousAnswer(value="yes", valid_until=CP)])
+    assert grade(None, q, {"answer": "No. The file was removed.", "unknown": True})[0] == "correct"
+    assert grade(None, q, {"answer": "Unknown", "unknown": True})[0] == "abstain"
