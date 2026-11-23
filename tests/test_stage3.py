@@ -115,3 +115,33 @@ def test_unknown_flag_with_substantive_answer_is_graded():
     q = Q(answer="no", previous_answers=[PreviousAnswer(value="yes", valid_until=CP)])
     assert grade(None, q, {"answer": "No. The file was removed.", "unknown": True})[0] == "correct"
     assert grade(None, q, {"answer": "Unknown", "unknown": True})[0] == "abstain"
+
+
+def test_full_context_exact_count_trims_when_estimate_is_low():
+    # estimate says it fits, exact counter says it is 20% larger: oldest events must be dropped until it fits
+    evs = assign_seq([ev(f"e{i}", f"2026-01-{i + 1:02d}T00:00:00Z", "x" * 200) for i in range(10)])
+    from pmem.baselines.base import est_tokens
+    total_est = sum(est_tokens(f"[{e.event_id} | {e.ts} | {e.kind} | {e.actor}]\n{e.text()}") for e in evs)
+    counter = lambda text: int(len(text) / 2.1 * 1.2)  # noqa: E731
+    s = FullContext(max_tokens=total_est + 5, token_counter=counter)
+    for e in evs:
+        s.ingest(e)
+    ctx = s.context_for("q", "2026-12-01T00:00:00Z")
+    assert ctx.truncated and ctx.tokens <= total_est + 5 and ctx.tokens == counter(ctx.text)
+    assert ctx.source_event_ids[-1] == "e9" and "e0" not in ctx.source_event_ids
+    # without the counter the (too low) estimate keeps everything
+    s2 = FullContext(max_tokens=total_est + 5)
+    for e in evs:
+        s2.ingest(e)
+    assert not s2.context_for("q", "2026-12-01T00:00:00Z").truncated
+
+
+def test_budget_counts_only_uncached_calls():
+    c = fake_client()
+    msg = [{"role": "user", "content": "hello"}]
+    r1 = c.complete(msg, tag="t")
+    for _ in range(3):
+        assert c.complete(msg, tag="t").cached
+    logged = c.db.execute("SELECT SUM(cost_usd) FROM usage").fetchone()[0]
+    assert logged == pytest.approx(4 * r1.cost_usd)  # cache hits are logged with their token cost...
+    assert c.spent() == pytest.approx(r1.cost_usd)  # ...but only the miss counts against the budget

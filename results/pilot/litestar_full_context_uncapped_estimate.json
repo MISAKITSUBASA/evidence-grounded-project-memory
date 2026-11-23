@@ -1,0 +1,29 @@
+{
+  "checkpoints": [
+    {
+      "checkpoint": "2026-05-11T21:05:27Z",
+      "events": 50,
+      "questions": 37,
+      "input_tokens_counted": 54943,
+      "est_tokens_chars": 59122,
+      "context_chars": 124203,
+      "long_tier": false,
+      "cost_per_q_usd": 0.00557,
+      "cost_usd": 0.2061
+    },
+    {
+      "checkpoint": "2026-05-17T12:49:12Z",
+      "events": 100,
+      "questions": 40,
+      "input_tokens_counted": 160381,
+      "est_tokens_chars": 158566,
+      "context_chars": 333087,
+      "long_tier": true,
+      "cost_per_q_usd": 0.08057,
+      "cost_usd": 3.2226
+    }
+  ],
+  "expected_total_usd": 3.4287,
+  "assumes_output_tokens_per_question": 150,
+  "method": "messages.count_tokens on the rendered answer prompt (system + memory + first question of the checkpoint)"
+}

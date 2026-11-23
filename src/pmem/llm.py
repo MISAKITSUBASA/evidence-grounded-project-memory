@@ -95,6 +95,15 @@ class AnthropicBackend:
         return BackendResponse(text, r.usage.input_tokens, r.usage.output_tokens, r.stop_reason)
 
 
+def count_tokens(text: str, model: str) -> int:
+    """Exact input-token count of ``text`` as one user message (free endpoint, not billed, not budgeted)."""
+    import anthropic
+
+    c = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+    base = c.messages.count_tokens(model=model, messages=[{"role": "user", "content": "x"}]).input_tokens
+    return c.messages.count_tokens(model=model, messages=[{"role": "user", "content": text or "x"}]).input_tokens - base + 1
+
+
 def load_config(path: Path | str = DEFAULT_CONFIG) -> dict:
     return yaml.safe_load(Path(path).read_text())
 

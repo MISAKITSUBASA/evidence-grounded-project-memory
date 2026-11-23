@@ -77,6 +77,11 @@ def run(
         system = make()
         rows = run_config(system, events, questions, client, repo, judge_client, log)
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        store = getattr(system, "store", None)
+        if store is not None:  # config (5): keep the audit log and final records for error analysis
+            (out / f"{name}_audit.jsonl").write_text("".join(json.dumps(r) + "\n" for r in store.audit_rows()))
+            recs = store.current(("active", "proposed", "flagged", "superseded"))
+            (out / f"{name}_records.jsonl").write_text("".join(json.dumps(r.__dict__) + "\n" for r in recs))
         s = summarize(rows)
         s["cited_valid_share"] = (round(sum(v for r in rows for v in r["cited_ok"].values()) /
                                         max(sum(len(r["cited_ok"]) for r in rows), 1), 4))

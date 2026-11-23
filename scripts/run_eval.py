@@ -21,12 +21,12 @@ from pmem.baselines.rolling_summary import RollingSummary
 from pmem.embed import embed
 from pmem.eval.run import run
 from pmem.events.store import EventStore
-from pmem.llm import LLMClient, load_config, load_dotenv
+from pmem.llm import LLMClient, count_tokens, load_config, load_dotenv
 from pmem.memory.stream import ClaimStream
 from pmem.qa.questions import load
 
 
-NAMES = {"0": "0_no_memory", "1": "1_full_context", "2": "2_rolling_summary", "3": "3_rag",
+NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapped", "2": "2_rolling_summary", "3": "3_rag",
          "4": "4_append_only", "5": "5_reconciled"}
 
 
@@ -36,7 +36,9 @@ def make_systems(names, client, cfg, events_meta=None):
 
     table = {
         "0": lambda: NoMemory(),
-        "1": lambda: FullContext(max_tokens=cfg.get("full_context_max_tokens", 90_000)),
+        "1": lambda: FullContext(max_tokens=cfg.get("full_context_max_tokens", 80_000),
+                                 token_counter=lambda t: count_tokens(t, cfg["llm"]["model"])),
+        "1u": lambda: FullContext(max_tokens=10**9, name="1_full_context_uncapped"),  # upper bound, pilot only
         "2": lambda: RollingSummary(client, every=20, max_tokens=1500),
         "3": lambda: RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"],
                          chunk_tokens=cfg["chunk_tokens"], model=cfg["embedding_model"]),
