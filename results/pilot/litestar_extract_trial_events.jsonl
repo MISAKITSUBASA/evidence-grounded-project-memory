@@ -1,0 +1,8 @@
+{"event_id": "pr:4760:opened", "input_tokens": 1401, "output_tokens": 396, "cost_usd": 0.00033810000000000003, "cached": false, "rejected": false, "seq": 1322, "kind": "pr_opened", "n_claims": 4, "prompt_chars": 1222}
+{"event_id": "issue:4761:opened", "input_tokens": 1564, "output_tokens": 507, "cost_usd": 0.0004099, "cached": false, "rejected": false, "seq": 1323, "kind": "issue_opened", "n_claims": 4, "prompt_chars": 1419}
+{"event_id": "pr:4754:closed", "input_tokens": 1017, "output_tokens": 189, "cost_usd": 0.0001962, "cached": false, "rejected": false, "seq": 1324, "kind": "pr_closed", "n_claims": 2, "prompt_chars": 188}
+{"event_id": "pr:4754:comment:4414034379", "input_tokens": 1084, "output_tokens": 10, "cost_usd": 0.0001134, "cached": false, "rejected": false, "seq": 1325, "kind": "comment", "n_claims": 0, "prompt_chars": 420}
+{"event_id": "pr:4687:review:4259242243", "input_tokens": 990, "output_tokens": 9, "cost_usd": 0.0001035, "cached": false, "rejected": false, "seq": 1334, "kind": "pr_review", "n_claims": 0, "prompt_chars": 120}
+{"event_id": "commit:0377e285cb3c", "input_tokens": 5897, "output_tokens": 355, "cost_usd": 0.0007672, "cached": false, "rejected": false, "seq": 1335, "kind": "commit", "n_claims": 3, "prompt_chars": 12113}
+{"event_id": "pr:4687:merged", "input_tokens": 5844, "output_tokens": 321, "cost_usd": 0.0007449, "cached": false, "rejected": false, "seq": 1336, "kind": "pr_merged", "n_claims": 3, "prompt_chars": 12105}
+{"event_id": "issue:4673:closed:25351995154", "input_tokens": 1020, "output_tokens": 453, "cost_usd": 0.0003285, "cached": false, "rejected": false, "seq": 1337, "kind": "issue_closed", "n_claims": 1, "prompt_chars": 204}

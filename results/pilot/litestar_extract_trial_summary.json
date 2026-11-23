@@ -1,0 +1,64 @@
+{
+  "label": "trial",
+  "events": 8,
+  "claims": 17,
+  "rejected": 0,
+  "input_tokens": 18817,
+  "output_tokens": 2240,
+  "cost_usd_this_run": 0.003002,
+  "mean_cost_per_event_usd": 0.000375,
+  "mean_input_tokens_per_event": 2352.1,
+  "mean_output_tokens_per_event": 280.0,
+  "tokens_per_char_input": 0.6771,
+  "distinct_entity_keys": 4,
+  "by_kind": {
+    "comment": {
+      "events": 1,
+      "claims": 0,
+      "mean_cost_usd": 0.000113,
+      "mean_input_tokens": 1084.0
+    },
+    "commit": {
+      "events": 1,
+      "claims": 3,
+      "mean_cost_usd": 0.000767,
+      "mean_input_tokens": 5897.0
+    },
+    "issue_closed": {
+      "events": 1,
+      "claims": 1,
+      "mean_cost_usd": 0.000329,
+      "mean_input_tokens": 1020.0
+    },
+    "issue_opened": {
+      "events": 1,
+      "claims": 4,
+      "mean_cost_usd": 0.00041,
+      "mean_input_tokens": 1564.0
+    },
+    "pr_closed": {
+      "events": 1,
+      "claims": 2,
+      "mean_cost_usd": 0.000196,
+      "mean_input_tokens": 1017.0
+    },
+    "pr_merged": {
+      "events": 1,
+      "claims": 3,
+      "mean_cost_usd": 0.000745,
+      "mean_input_tokens": 5844.0
+    },
+    "pr_opened": {
+      "events": 1,
+      "claims": 4,
+      "mean_cost_usd": 0.000338,
+      "mean_input_tokens": 1401.0
+    },
+    "pr_review": {
+      "events": 1,
+      "claims": 0,
+      "mean_cost_usd": 0.000103,
+      "mean_input_tokens": 990.0
+    }
+  }
+}
