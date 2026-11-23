@@ -73,6 +73,7 @@ def run(
     }, indent=2))
     summary = {}
     for name, make in systems.items():
+        first_usage_id = client.db.execute("SELECT COALESCE(MAX(id), 0) FROM usage").fetchone()[0]
         system = make()
         rows = run_config(system, events, questions, client, repo, judge_client, log)
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -80,10 +81,18 @@ def run(
         s["cited_valid_share"] = (round(sum(v for r in rows for v in r["cited_ok"].values()) /
                                         max(sum(len(r["cited_ok"]) for r in rows), 1), 4))
         s["answer_cost_usd"] = round(sum(r["answer_cost_usd"] for r in rows), 6)
-        s["memory_build_cost_usd"] = round(getattr(system, "cost", 0.0) + getattr(getattr(system, "stream", None), "cost", 0.0), 6)
         stream = getattr(system, "stream", None)
         if stream is not None:
             s["extract_tokens_in_out_incl_cache"] = [stream.input_tokens, stream.output_tokens]
+        # every LLM call made while running this configuration, by tag; billed = cache misses only,
+        # token_cost = tokens x price including cache hits (what the config would cost on its own)
+        s["llm_usage_by_tag"] = {
+            tag: {"calls": n, "billed_usd": round(b or 0, 6), "token_cost_usd": round(t or 0, 6), "input_tokens": it,
+                  "output_tokens": ot}
+            for tag, n, b, t, it, ot in client.db.execute(
+                "SELECT tag, COUNT(*), SUM(cost_usd*(1-cached)), SUM(cost_usd), SUM(input_tokens), SUM(output_tokens) "
+                "FROM usage WHERE id > ? GROUP BY tag", (first_usage_id,))
+        }
         summary[name] = s
         log(f"{name}: accuracy={s['accuracy']} stale={s['stale_rate_on_changed']} n={s['n']}")
     (out / "summary.json").write_text(json.dumps(summary, indent=2))

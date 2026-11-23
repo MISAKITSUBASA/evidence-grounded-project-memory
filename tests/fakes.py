@@ -14,8 +14,9 @@ class FakeBackend:
        - answer: echoes the memory text
        - judge: 'incorrect'"""
 
-    def __init__(self):
+    def __init__(self, relation=None, supported=True):
         self.calls = []
+        self.relation, self.supported = relation, supported
 
     def call(self, *, model, system, messages, max_tokens, temperature, json_schema, effort):
         content = messages[-1]["content"]
@@ -28,6 +29,13 @@ class FakeBackend:
         if system and system.startswith("You maintain a running summary"):
             facts = sorted(set(f"FACT {k}={v}" for k, v in FACT.findall(content)))
             return BackendResponse(" ".join(facts), 100, 20, "end_turn")
+        if system and system.startswith("You compare a new claim"):
+            rec = re.search(r"= (\S+)  \[", content.split("New claim", 1)[0]).group(1)
+            new = re.search(r"= (\S+)  \[", content.split("New claim", 1)[1]).group(1)
+            rel = self.relation or ("consistent" if rec == new else "supersedes")
+            return BackendResponse(json.dumps({"relation": rel}), 200, 10, "end_turn")
+        if json_schema and "supported" in json_schema.get("properties", {}):
+            return BackendResponse(json.dumps({"supported": self.supported}), 50, 5, "end_turn")
         if json_schema and "label" in json_schema.get("properties", {}):
             return BackendResponse(json.dumps({"label": "incorrect"}), 50, 5, "end_turn")
         if json_schema and "answer" in json_schema.get("properties", {}):
@@ -41,5 +49,5 @@ CFG = {"llm": {"model": "m", "budget_usd": 100.0, "budget_scope": "t", "no_sampl
        "pricing": {"m": {"input": 1.0, "output": 2.0}}}
 
 
-def fake_client():
-    return LLMClient(CFG, backend=FakeBackend(), db_path=":memory:")
+def fake_client(**kw):
+    return LLMClient(CFG, backend=FakeBackend(**kw), db_path=":memory:")

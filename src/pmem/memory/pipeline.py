@@ -1,0 +1,168 @@
+"""Configuration (5): evidence-grounded reconciliation (PROJECT_GUIDE.md §5 stage 4).
+
+Per event: PR lifecycle (guardrail iv) -> extract (shared stream) -> verify (guardrail ii) -> candidates ->
+relate (n samples) -> rules -> apply. Every decision is written to audit_log.
+
+Ablation switches: ``rule_mode`` ("rules" | "llm_only", ablation A), ``verify_evidence`` (ablation B),
+``tau`` and ``n_samples`` (ablation C).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from pmem.baselines.base import ContextBundle, est_tokens
+from pmem.events.schema import Event
+from pmem.llm import LLMClient
+
+from .candidates import candidates
+from .extract import Claim
+from .relate import relate
+from .retrieve import rank
+from .rules import Decision, NewEvidence, OldRecord, decide, decide_llm_only
+from .schema import Record
+from .store import MemoryStore
+from .stream import ClaimStream
+from .verify import verify
+
+PRIORITY = {"supersedes": 0, "contradicts": 1, "consistent": 2, "unrelated": 3}
+
+
+def pr_of(e: Event) -> str | None:
+    if e.kind in ("pr_opened", "pr_merged", "pr_closed", "pr_review"):
+        return e.source_id
+    if e.parent_id and e.parent_id.startswith("pr:"):
+        return e.parent_id.split(":")[1]
+    return None
+
+
+@dataclass
+class Pending:
+    old_id: str
+    relation: str
+    agreement: float
+
+
+class ReconciledMemory:
+    name = "5_reconciled"
+
+    def __init__(self, client: LLMClient, stream: ClaimStream | None = None, *, embed_fn=None, tau: float = 2 / 3,
+                 n_samples: int = 3, rule_mode: str = "rules", verify_evidence: bool = True, budget_tokens: int = 2000,
+                 store: MemoryStore | None = None, repo: str = ""):
+        self.client = client
+        self.stream = stream or ClaimStream(client)
+        self.embed_fn, self.tau, self.n, self.rule_mode = embed_fn, tau, n_samples, rule_mode
+        self.verify_evidence, self.budget, self.repo = verify_evidence, budget_tokens, repo
+        self.store = store or MemoryStore()
+        self.pending: dict[str, Pending] = {}  # proposed record -> the active record it would replace
+        self.cost = 0.0
+
+    # ------------------------------------------------------------------ ingest
+    def ingest(self, e: Event) -> None:
+        self._pr_lifecycle(e)
+        for c in self.stream.claims(e):
+            self._reconcile(c, e)
+
+    def _pr_lifecycle(self, e: Event) -> None:
+        if e.kind == "pr_merged":
+            for r in self.store.proposed_from_pr(e.source_id):
+                self.store.set_status(r.record_id, "active", e.ts, e.seq, reason="pr_merged")
+                self.store.set_authority(r.record_id, max(r.authority, e.authority))
+                self.store.audit(e.seq, e.event_id, None, r.record_id, None, None, "PROMOTE", "pr_merged")
+                p = self.pending.pop(r.record_id, None)
+                if p:
+                    old = self.store.get(p.old_id)
+                    if old.status in ("active", "proposed"):
+                        self._apply_conflict(self.store.get(r.record_id), old, e, p.relation, p.agreement)
+        elif e.kind == "pr_closed":
+            for r in self.store.proposed_from_pr(e.source_id):
+                self.store.set_status(r.record_id, "superseded", e.ts, e.seq, reason="pr_closed", valid_to=e.ts)
+                self.store.audit(e.seq, e.event_id, None, r.record_id, None, None, "CLOSE_PROPOSED", "pr_closed")
+                self.pending.pop(r.record_id, None)
+
+    def _apply_conflict(self, new: Record, old: Record, e: Event, relation: str, agreement: float) -> None:
+        """Re-run the rules for a promoted record against the record it would replace."""
+        d, reason = decide(NewEvidence(e.ts, e.authority), OldRecord(old.valid_from, old.authority), relation,
+                           agreement, self.tau) if self.rule_mode == "rules" else decide_llm_only(relation)
+        if d == Decision.SUPERSEDE:
+            self.store.set_status(old.record_id, "superseded", e.ts, e.seq, valid_to=e.ts, superseded_by=new.record_id)
+        elif d == Decision.FLAG:
+            self.store.set_status(new.record_id, "flagged", e.ts, e.seq, reason=reason)
+        self.store.audit(e.seq, e.event_id, None, old.record_id, relation, agreement, f"PROMOTED_{d.value}", reason)
+
+    def _new_record(self, c: Claim, e: Event, status: str, conf: float, reason: str | None) -> Record:
+        r = Record(record_id=self.store.new_id(), repo=self.repo, rtype=c.rtype, entity=c.entity,
+                   attribute=c.attribute, value=c.value, status=status, confidence=conf, authority=e.authority,
+                   valid_from=e.ts, created_seq=e.seq, created_ts=e.ts, source_pr=pr_of(e) if e.kind == "pr_opened" else None,
+                   status_reason=reason)
+        return self.store.add(r, e.event_id, c.evidence_span, True, e.seq)
+
+    def _reconcile(self, c: Claim, e: Event) -> None:
+        cj = c.model_dump()
+        if self.verify_evidence:
+            ok, why = verify(c, e, self.client)
+            if not ok:
+                self.store.audit(e.seq, e.event_id, cj, None, None, None, "REJECT", why)
+                return
+        cands = candidates(self.store, c, self.embed_fn)
+        base_status = "active" if e.authority >= 2 else "proposed"
+        if not cands:
+            r = self._new_record(c, e, base_status, 1.0, None)
+            self.store.audit(e.seq, e.event_id, cj, None, None, None, "ADD_NEW", "no_candidates")
+            return
+        scored = []
+        for rec in cands:
+            lab, agr, _ = relate(self.client, c, e, rec, n=self.n)
+            scored.append((PRIORITY[lab], -agr, rec.created_seq, lab, agr, rec))
+        scored.sort(key=lambda t: t[:3])
+        _, _, _, lab, agr, old = scored[0]
+        if self.rule_mode == "rules":
+            d, reason = decide(NewEvidence(e.ts, e.authority), OldRecord(old.valid_from, old.authority), lab, agr, self.tau)
+        else:
+            d, reason = decide_llm_only(lab)
+        self.store.audit(e.seq, e.event_id, cj, old.record_id, lab, agr, d.value, reason)
+        if d == Decision.ADD_NEW:
+            self._new_record(c, e, base_status, agr, None)
+        elif d == Decision.ADD_EVIDENCE:
+            self.store.add_evidence(old.record_id, e.event_id, c.evidence_span, True, e.authority)
+        elif d == Decision.SUPERSEDE:
+            new = self._new_record(c, e, "active", agr, None)
+            self.store.set_status(old.record_id, "superseded", e.ts, e.seq, valid_to=e.ts, superseded_by=new.record_id)
+        elif d == Decision.ADD_PROPOSED:
+            new = self._new_record(c, e, "proposed", agr, reason)
+            self.pending[new.record_id] = Pending(old.record_id, lab, agr)
+        elif d == Decision.FLAG:
+            self._new_record(c, e, "flagged", agr, reason)
+
+    # ------------------------------------------------------------------ query
+    def context_for(self, question: str, as_of: str) -> ContextBundle:
+        vis = self.store.as_of(as_of)
+        latest_sup: dict[tuple[str, str], tuple[Record, str]] = {}
+        items, recs = [], []
+        for r, st in vis:
+            if st == "superseded":
+                if r.superseded_by is None:  # closed proposal (PR closed unmerged): never was project state
+                    continue
+                latest_sup[(r.entity, r.attribute)] = (r, st)  # keeps the most recent one (ordered by created_seq)
+                continue
+            tag = {"active": "", "proposed": "[PROPOSED, not merged] ", "flagged": "[UNRESOLVED CONFLICT] "}.get(st, "")
+            items.append((f"{r.entity} {r.attribute} {r.value}",
+                          f"- {tag}{r.entity}.{r.attribute} = {r.value} ({r.rtype}; since {r.valid_from}; "
+                          f"evidence {', '.join(r.evidence[:3])})"))
+            recs.append(r)
+        for (ent, att), (r, _) in latest_sup.items():
+            if r.valid_to is not None and r.valid_to > as_of:
+                continue
+            items.append((f"{r.entity} {r.attribute} {r.value}",
+                          f"- [SUPERSEDED at {r.valid_to}] {r.entity}.{r.attribute} was {r.value} "
+                          f"(valid {r.valid_from} to {r.valid_to}; replaced by {r.superseded_by}; evidence "
+                          f"{', '.join(r.evidence[:2])})"))
+            recs.append(r)
+        idx = rank(question, items, self.budget, self.embed_fn)
+        text = "\n".join(items[i][1] for i in idx)
+        ids = list(dict.fromkeys(eid for i in idx for eid in recs[i].evidence[:3]))
+        return ContextBundle(text, ids, est_tokens(text))
+
+
+def make_full_system(client: LLMClient, cfg: dict, embed_fn) -> ReconciledMemory:
+    return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"])
