@@ -1,0 +1,9 @@
+{
+  "ci": "GitHub Actions",
+  "docs_builder": "Sphinx",
+  "docs_theme": "Furo",
+  "http_client": "httpx",
+  "min_python": "3.9",
+  "serializer": "stdlib json",
+  "task_queue": "Celery"
+}

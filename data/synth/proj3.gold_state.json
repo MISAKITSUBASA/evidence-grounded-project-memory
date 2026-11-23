@@ -1,0 +1,9 @@
+{
+  "cache": "Redis",
+  "ci": "GitHub Actions",
+  "docs_builder": "Sphinx",
+  "http_cache": "no-store",
+  "http_client": "httpx",
+  "min_python": "3.9",
+  "serializer": "stdlib json"
+}

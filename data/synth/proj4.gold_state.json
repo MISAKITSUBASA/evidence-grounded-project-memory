@@ -1,0 +1,8 @@
+{
+  "cache": "Redis",
+  "ci": "GitHub Actions",
+  "database": "SQLite",
+  "docs_builder": "Sphinx",
+  "serializer": "orjson",
+  "test_database": "DuckDB"
+}

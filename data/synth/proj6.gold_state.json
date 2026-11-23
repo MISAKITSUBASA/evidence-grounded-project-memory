@@ -1,0 +1,7 @@
+{
+  "ci": "CircleCI",
+  "database": "SQLite",
+  "docs_builder": "Sphinx",
+  "task_queue": "Celery",
+  "test_database": "SQLite"
+}

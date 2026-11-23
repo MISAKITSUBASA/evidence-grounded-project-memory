@@ -1,0 +1,8 @@
+{
+  "cache": "Redis",
+  "config_format": "TOML",
+  "database": "SQLite",
+  "min_python": "3.10",
+  "serializer": "stdlib json",
+  "task_queue": "Celery"
+}

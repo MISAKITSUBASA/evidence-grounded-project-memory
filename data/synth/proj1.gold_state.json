@@ -1,0 +1,8 @@
+{
+  "database": "SQLite",
+  "docs_builder": "MkDocs",
+  "http_client": "requests",
+  "scheduler": "cron",
+  "serializer": "stdlib json",
+  "task_queue": "Celery"
+}
