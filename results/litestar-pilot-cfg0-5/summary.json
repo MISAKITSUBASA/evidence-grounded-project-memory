@@ -1,0 +1,253 @@
+{
+  "0_no_memory": {
+    "n": 77,
+    "accuracy": 0.0,
+    "abstain_rate": 1.0,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 0.0,
+    "accuracy_unchanged": 0.0,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.0,
+      "workflow": 0.0
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 36349,
+    "answer_output_tokens": 2371,
+    "mean_context_tokens_est": 0.0,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.0,
+    "answer_cost_usd": 0.00482,
+    "llm_usage_by_tag": {
+      "answer:0_no_memory": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.00482,
+        "input_tokens": 36349,
+        "output_tokens": 2371
+      }
+    }
+  },
+  "1_full_context": {
+    "n": 77,
+    "accuracy": 0.6883,
+    "abstain_rate": 0.3117,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 0.6875,
+    "accuracy_unchanged": 0.6885,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.6786,
+      "impl_status": 0.6154,
+      "workflow": 0.7222
+    },
+    "attribution_accuracy": 0.6786,
+    "answer_input_tokens": 5458984,
+    "answer_output_tokens": 5906,
+    "mean_context_tokens_est": 69057.6,
+    "truncated_contexts": 40,
+    "cited_valid_share": 0.8462,
+    "answer_cost_usd": 0.548851,
+    "llm_usage_by_tag": {
+      "answer:1_full_context": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.548851,
+        "input_tokens": 5458984,
+        "output_tokens": 5906
+      }
+    }
+  },
+  "2_rolling_summary": {
+    "n": 77,
+    "accuracy": 0.4026,
+    "abstain_rate": 0.5974,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 0.4375,
+    "accuracy_unchanged": 0.3934,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.1071,
+      "impl_status": 0.5385,
+      "workflow": 0.5833
+    },
+    "attribution_accuracy": 0.1071,
+    "answer_input_tokens": 146234,
+    "answer_output_tokens": 8873,
+    "mean_context_tokens_est": 1501.0,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.2143,
+    "answer_cost_usd": 0.01906,
+    "llm_usage_by_tag": {
+      "answer:2_rolling_summary": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.01906,
+        "input_tokens": 146234,
+        "output_tokens": 8873
+      },
+      "judge": {
+        "calls": 1,
+        "billed_usd": 0,
+        "token_cost_usd": 6.4e-05,
+        "input_tokens": 582,
+        "output_tokens": 11
+      },
+      "summary": {
+        "calls": 6,
+        "billed_usd": 0,
+        "token_cost_usd": 0.013462,
+        "input_tokens": 71496,
+        "output_tokens": 12625
+      }
+    }
+  },
+  "3_rag": {
+    "n": 77,
+    "accuracy": 0.9351,
+    "abstain_rate": 0.0649,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 1.0,
+    "accuracy_unchanged": 0.918,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.8571,
+      "impl_status": 0.9231,
+      "workflow": 1.0
+    },
+    "attribution_accuracy": 0.8571,
+    "answer_input_tokens": 167630,
+    "answer_output_tokens": 8932,
+    "mean_context_tokens_est": 1759.9,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.931,
+    "answer_cost_usd": 0.021229,
+    "llm_usage_by_tag": {
+      "answer:3_rag": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.021229,
+        "input_tokens": 167630,
+        "output_tokens": 8932
+      },
+      "judge": {
+        "calls": 1,
+        "billed_usd": 0,
+        "token_cost_usd": 6.1e-05,
+        "input_tokens": 557,
+        "output_tokens": 11
+      }
+    }
+  },
+  "4_append_only": {
+    "n": 77,
+    "accuracy": 0.4935,
+    "abstain_rate": 0.4675,
+    "stale_rate_on_changed": 0.125,
+    "accuracy_changed": 0.625,
+    "accuracy_unchanged": 0.459,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.6923,
+      "workflow": 0.8056
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 174128,
+    "answer_output_tokens": 5919,
+    "mean_context_tokens_est": 1980.5,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.5738,
+    "answer_cost_usd": 0.020372,
+    "extract_tokens_in_out_incl_cache": [
+      202024,
+      14108
+    ],
+    "llm_usage_by_tag": {
+      "answer:4_append_only": {
+        "calls": 77,
+        "billed_usd": 0,
+        "token_cost_usd": 0.020372,
+        "input_tokens": 174128,
+        "output_tokens": 5919
+      },
+      "extract": {
+        "calls": 100,
+        "billed_usd": 0,
+        "token_cost_usd": 0.027256,
+        "input_tokens": 202024,
+        "output_tokens": 14108
+      },
+      "judge": {
+        "calls": 3,
+        "billed_usd": 0,
+        "token_cost_usd": 0.000184,
+        "input_tokens": 1667,
+        "output_tokens": 35
+      }
+    }
+  },
+  "5_reconciled": {
+    "n": 77,
+    "accuracy": 0.3506,
+    "abstain_rate": 0.6234,
+    "stale_rate_on_changed": 0.125,
+    "accuracy_changed": 0.5,
+    "accuracy_unchanged": 0.3115,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.5385,
+      "workflow": 0.5556
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 164172,
+    "answer_output_tokens": 4406,
+    "mean_context_tokens_est": 1771.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 0.5106,
+    "answer_cost_usd": 0.01862,
+    "extract_tokens_in_out_incl_cache": [
+      202024,
+      14108
+    ],
+    "llm_usage_by_tag": {
+      "answer:5_reconciled": {
+        "calls": 77,
+        "billed_usd": 0.01862,
+        "token_cost_usd": 0.01862,
+        "input_tokens": 164172,
+        "output_tokens": 4406
+      },
+      "extract": {
+        "calls": 100,
+        "billed_usd": 0,
+        "token_cost_usd": 0.027256,
+        "input_tokens": 202024,
+        "output_tokens": 14108
+      },
+      "judge": {
+        "calls": 2,
+        "billed_usd": 0.000123,
+        "token_cost_usd": 0.000123,
+        "input_tokens": 1116,
+        "output_tokens": 22
+      },
+      "relate": {
+        "calls": 975,
+        "billed_usd": 0.074225,
+        "token_cost_usd": 0.074225,
+        "input_tokens": 637884,
+        "output_tokens": 20873
+      },
+      "verify": {
+        "calls": 104,
+        "billed_usd": 0.00353,
+        "token_cost_usd": 0.003659,
+        "input_tokens": 31907,
+        "output_tokens": 936
+      }
+    }
+  }
+}
