@@ -1,0 +1,1023 @@
+{
+  "litestar": {
+    "distribution": {
+      "n": 77,
+      "events": {
+        "min": 0,
+        "p25": 12,
+        "median": 35,
+        "p75": 48,
+        "max": 98
+      },
+      "tokens": {
+        "min": 0,
+        "p25": 17273,
+        "median": 34366,
+        "p75": 83414,
+        "max": 157332
+      },
+      "by_bucket": {
+        "<80k": 55,
+        "80k-200k": 22,
+        "200k-1M": 0,
+        ">1M": 0
+      }
+    },
+    "accuracy_by_age_bucket [acc, n]": {
+      "0_no_memory": {
+        "<80k": [
+          0.0,
+          55
+        ],
+        "80k-200k": [
+          0.0,
+          22
+        ]
+      },
+      "1_full_context": {
+        "<80k": [
+          0.964,
+          55
+        ],
+        "80k-200k": [
+          0.0,
+          22
+        ]
+      },
+      "1_full_context_uncapped": {
+        "<80k": [
+          0.964,
+          55
+        ],
+        "80k-200k": [
+          0.818,
+          22
+        ]
+      },
+      "2_rolling_summary": {
+        "<80k": [
+          0.473,
+          55
+        ],
+        "80k-200k": [
+          0.227,
+          22
+        ]
+      },
+      "3_rag": {
+        "<80k": [
+          0.909,
+          55
+        ],
+        "80k-200k": [
+          1.0,
+          22
+        ]
+      },
+      "4_append_only": {
+        "<80k": [
+          0.436,
+          55
+        ],
+        "80k-200k": [
+          0.5,
+          22
+        ]
+      },
+      "5_reconciled": {
+        "<80k": [
+          0.927,
+          55
+        ],
+        "80k-200k": [
+          0.909,
+          22
+        ]
+      },
+      "5_reconciled_nolookup": {
+        "<80k": [
+          0.436,
+          55
+        ],
+        "80k-200k": [
+          0.5,
+          22
+        ]
+      }
+    },
+    "per_question": {
+      "litestar-auto-c1-001": {
+        "events": 11,
+        "tokens": 7796,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-002": {
+        "events": 32,
+        "tokens": 38939,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-003": {
+        "events": 29,
+        "tokens": 37877,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-004": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c1-005": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c1-006": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_exists"
+      },
+      "litestar-auto-c1-007": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_exists"
+      },
+      "litestar-auto-c1-008": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_exists"
+      },
+      "litestar-auto-c1-009": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_exists"
+      },
+      "litestar-auto-c1-010": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "file_exists"
+      },
+      "litestar-auto-c1-011": {
+        "events": 34,
+        "tokens": 39550,
+        "template": "issue_status"
+      },
+      "litestar-auto-c1-012": {
+        "events": 10,
+        "tokens": 7713,
+        "template": "issue_status"
+      },
+      "litestar-auto-c1-013": {
+        "events": 48,
+        "tokens": 57891,
+        "template": "issue_status"
+      },
+      "litestar-auto-c1-014": {
+        "events": 44,
+        "tokens": 56583,
+        "template": "issue_status"
+      },
+      "litestar-auto-c1-015": {
+        "events": 42,
+        "tokens": 55548,
+        "template": "issue_status"
+      },
+      "litestar-auto-c1-016": {
+        "events": 19,
+        "tokens": 35553,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-017": {
+        "events": 15,
+        "tokens": 34366,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-018": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-019": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-020": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-021": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-022": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-023": {
+        "events": 12,
+        "tokens": 17273,
+        "template": "last_author"
+      },
+      "litestar-auto-c1-024": {
+        "events": 35,
+        "tokens": 39628,
+        "template": "pr_merger"
+      },
+      "litestar-auto-c1-025": {
+        "events": 18,
+        "tokens": 34980,
+        "template": "pr_merger"
+      },
+      "litestar-auto-c1-026": {
+        "events": 11,
+        "tokens": 7796,
+        "template": "pr_merger"
+      },
+      "litestar-auto-c1-027": {
+        "events": 14,
+        "tokens": 27437,
+        "template": "pr_merger"
+      },
+      "litestar-auto-c1-028": {
+        "events": 7,
+        "tokens": 418,
+        "template": "pr_merger"
+      },
+      "litestar-auto-c1-029": {
+        "events": 35,
+        "tokens": 39628,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-030": {
+        "events": 18,
+        "tokens": 34980,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-031": {
+        "events": 39,
+        "tokens": 55302,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-032": {
+        "events": 41,
+        "tokens": 55479,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-033": {
+        "events": 47,
+        "tokens": 57815,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-034": {
+        "events": 45,
+        "tokens": 57176,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-035": {
+        "events": 43,
+        "tokens": 56137,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-036": {
+        "events": 14,
+        "tokens": 27437,
+        "template": "pr_status"
+      },
+      "litestar-auto-c1-037": {
+        "events": 13,
+        "tokens": 26689,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-001": {
+        "events": 42,
+        "tokens": 82370,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-002": {
+        "events": 9,
+        "tokens": 4544,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-003": {
+        "events": 61,
+        "tokens": 107237,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-004": {
+        "events": 36,
+        "tokens": 16298,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-005": {
+        "events": 48,
+        "tokens": 83414,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-006": {
+        "events": 82,
+        "tokens": 138380,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-007": {
+        "events": 79,
+        "tokens": 137318,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-008": {
+        "events": 1,
+        "tokens": 437,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-009": {
+        "events": 0,
+        "tokens": 0,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-010": {
+        "events": 21,
+        "tokens": 11602,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-011": {
+        "events": 17,
+        "tokens": 8466,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-012": {
+        "events": 8,
+        "tokens": 2990,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-013": {
+        "events": 11,
+        "tokens": 5362,
+        "template": "pr_status"
+      },
+      "litestar-auto-c2-014": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c2-015": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c2-016": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c2-017": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "file_deleter"
+      },
+      "litestar-auto-c2-018": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-019": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-020": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-021": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-022": {
+        "events": 62,
+        "tokens": 116714,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-023": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-024": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-025": {
+        "events": 62,
+        "tokens": 116714,
+        "template": "file_exists"
+      },
+      "litestar-auto-c2-026": {
+        "events": 5,
+        "tokens": 2319,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-027": {
+        "events": 84,
+        "tokens": 138991,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-028": {
+        "events": 35,
+        "tokens": 16221,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-029": {
+        "events": 47,
+        "tokens": 83338,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-030": {
+        "events": 60,
+        "tokens": 107154,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-031": {
+        "events": 98,
+        "tokens": 157332,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-032": {
+        "events": 94,
+        "tokens": 156024,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-033": {
+        "events": 92,
+        "tokens": 154989,
+        "template": "issue_status"
+      },
+      "litestar-auto-c2-034": {
+        "events": 65,
+        "tokens": 133807,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-035": {
+        "events": 18,
+        "tokens": 9975,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-036": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-037": {
+        "events": 37,
+        "tokens": 25729,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-038": {
+        "events": 49,
+        "tokens": 91458,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-039": {
+        "events": 62,
+        "tokens": 116714,
+        "template": "last_author"
+      },
+      "litestar-auto-c2-040": {
+        "events": 85,
+        "tokens": 139069,
+        "template": "pr_merger"
+      }
+    }
+  },
+  "python-sdk": {
+    "distribution": {
+      "n": 80,
+      "events": {
+        "min": 84,
+        "p25": 748,
+        "median": 1428,
+        "p75": 2496,
+        "max": 3488
+      },
+      "tokens": {
+        "min": 105005,
+        "p25": 561884,
+        "median": 1027890,
+        "p75": 1854980,
+        "max": 2608477
+      },
+      "by_bucket": {
+        "<80k": 0,
+        "80k-200k": 3,
+        "200k-1M": 36,
+        ">1M": 41
+      }
+    },
+    "accuracy_by_age_bucket [acc, n]": {
+      "0_no_memory": {
+        "80k-200k": [
+          0.0,
+          3
+        ],
+        "200k-1M": [
+          0.0,
+          36
+        ],
+        ">1M": [
+          0.0,
+          41
+        ]
+      },
+      "1_full_context": {
+        "80k-200k": [
+          0.0,
+          3
+        ],
+        "200k-1M": [
+          0.0,
+          36
+        ],
+        ">1M": [
+          0.0,
+          41
+        ]
+      },
+      "2_rolling_summary": {
+        "80k-200k": [
+          0.0,
+          3
+        ],
+        "200k-1M": [
+          0.056,
+          36
+        ],
+        ">1M": [
+          0.0,
+          41
+        ]
+      },
+      "3_rag": {
+        "80k-200k": [
+          1.0,
+          3
+        ],
+        "200k-1M": [
+          0.611,
+          36
+        ],
+        ">1M": [
+          0.805,
+          41
+        ]
+      },
+      "4_append_only": {
+        "80k-200k": [
+          0.333,
+          3
+        ],
+        "200k-1M": [
+          0.222,
+          36
+        ],
+        ">1M": [
+          0.415,
+          41
+        ]
+      },
+      "5_reconciled": {
+        "80k-200k": [
+          0.667,
+          3
+        ],
+        "200k-1M": [
+          0.889,
+          36
+        ],
+        ">1M": [
+          0.927,
+          41
+        ]
+      },
+      "5_reconciled_nolookup": {
+        "80k-200k": [
+          0.0,
+          3
+        ],
+        "200k-1M": [
+          0.083,
+          36
+        ],
+        ">1M": [
+          0.244,
+          41
+        ]
+      }
+    },
+    "per_question": {
+      "python-sdk-auto-c1-001": {
+        "events": 748,
+        "tokens": 651436,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c1-002": {
+        "events": 748,
+        "tokens": 651436,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c1-003": {
+        "events": 748,
+        "tokens": 651436,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c1-004": {
+        "events": 630,
+        "tokens": 550121,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c1-005": {
+        "events": 692,
+        "tokens": 587022,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c1-006": {
+        "events": 604,
+        "tokens": 527364,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c1-007": {
+        "events": 347,
+        "tokens": 275487,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c1-008": {
+        "events": 536,
+        "tokens": 472269,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c1-009": {
+        "events": 536,
+        "tokens": 472269,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c1-010": {
+        "events": 347,
+        "tokens": 275487,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c1-011": {
+        "events": 862,
+        "tokens": 787546,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-012": {
+        "events": 863,
+        "tokens": 787920,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-013": {
+        "events": 860,
+        "tokens": 786860,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-014": {
+        "events": 851,
+        "tokens": 785438,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-015": {
+        "events": 841,
+        "tokens": 778966,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-016": {
+        "events": 746,
+        "tokens": 636810,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c1-017": {
+        "events": 748,
+        "tokens": 651436,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c1-018": {
+        "events": 748,
+        "tokens": 651436,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c1-019": {
+        "events": 789,
+        "tokens": 691585,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c1-020": {
+        "events": 848,
+        "tokens": 781560,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c2-001": {
+        "events": 1623,
+        "tokens": 1228089,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c2-002": {
+        "events": 1623,
+        "tokens": 1228089,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c2-003": {
+        "events": 1623,
+        "tokens": 1228089,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c2-004": {
+        "events": 1505,
+        "tokens": 1126774,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c2-005": {
+        "events": 1567,
+        "tokens": 1163675,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c2-006": {
+        "events": 145,
+        "tokens": 131919,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c2-007": {
+        "events": 1222,
+        "tokens": 852140,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c2-008": {
+        "events": 820,
+        "tokens": 541559,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c2-009": {
+        "events": 820,
+        "tokens": 541559,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c2-010": {
+        "events": 1222,
+        "tokens": 852140,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c2-011": {
+        "events": 1737,
+        "tokens": 1364199,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-012": {
+        "events": 1738,
+        "tokens": 1364573,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-013": {
+        "events": 1735,
+        "tokens": 1363513,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-014": {
+        "events": 1726,
+        "tokens": 1362091,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-015": {
+        "events": 1716,
+        "tokens": 1355619,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-016": {
+        "events": 1621,
+        "tokens": 1213463,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c2-017": {
+        "events": 1623,
+        "tokens": 1228089,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c2-018": {
+        "events": 1623,
+        "tokens": 1228089,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c2-019": {
+        "events": 1664,
+        "tokens": 1268238,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c2-020": {
+        "events": 1723,
+        "tokens": 1358213,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c3-001": {
+        "events": 553,
+        "tokens": 425503,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c3-002": {
+        "events": 2498,
+        "tokens": 1869606,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c3-003": {
+        "events": 2498,
+        "tokens": 1869606,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c3-004": {
+        "events": 2380,
+        "tokens": 1768291,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c3-005": {
+        "events": 426,
+        "tokens": 317982,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c3-006": {
+        "events": 482,
+        "tokens": 369768,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c3-007": {
+        "events": 2097,
+        "tokens": 1493657,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c3-008": {
+        "events": 553,
+        "tokens": 425503,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c3-009": {
+        "events": 677,
+        "tokens": 475054,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c3-010": {
+        "events": 2097,
+        "tokens": 1493657,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c3-011": {
+        "events": 2612,
+        "tokens": 2005716,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-012": {
+        "events": 2613,
+        "tokens": 2006090,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-013": {
+        "events": 2610,
+        "tokens": 2005030,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-014": {
+        "events": 2601,
+        "tokens": 2003608,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-015": {
+        "events": 2591,
+        "tokens": 1997136,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-016": {
+        "events": 2496,
+        "tokens": 1854980,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c3-017": {
+        "events": 553,
+        "tokens": 425503,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c3-018": {
+        "events": 816,
+        "tokens": 561884,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c3-019": {
+        "events": 2539,
+        "tokens": 1909755,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c3-020": {
+        "events": 2598,
+        "tokens": 1999730,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c4-001": {
+        "events": 1428,
+        "tokens": 1027890,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c4-002": {
+        "events": 657,
+        "tokens": 466109,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c4-003": {
+        "events": 84,
+        "tokens": 105005,
+        "template": "file_exists"
+      },
+      "python-sdk-auto-c4-004": {
+        "events": 3255,
+        "tokens": 2370678,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c4-005": {
+        "events": 1301,
+        "tokens": 920369,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c4-006": {
+        "events": 1357,
+        "tokens": 972155,
+        "template": "issue_status"
+      },
+      "python-sdk-auto-c4-007": {
+        "events": 2972,
+        "tokens": 2096044,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c4-008": {
+        "events": 1428,
+        "tokens": 1027890,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c4-009": {
+        "events": 428,
+        "tokens": 413754,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c4-010": {
+        "events": 428,
+        "tokens": 413754,
+        "template": "last_author"
+      },
+      "python-sdk-auto-c4-011": {
+        "events": 3487,
+        "tokens": 2608103,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-012": {
+        "events": 3488,
+        "tokens": 2608477,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-013": {
+        "events": 3485,
+        "tokens": 2607417,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-014": {
+        "events": 3476,
+        "tokens": 2605995,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-015": {
+        "events": 3466,
+        "tokens": 2599523,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-016": {
+        "events": 3371,
+        "tokens": 2457367,
+        "template": "pr_status"
+      },
+      "python-sdk-auto-c4-017": {
+        "events": 119,
+        "tokens": 123681,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c4-018": {
+        "events": 1428,
+        "tokens": 1027890,
+        "template": "file_deleter"
+      },
+      "python-sdk-auto-c4-019": {
+        "events": 3414,
+        "tokens": 2512142,
+        "template": "pr_merger"
+      },
+      "python-sdk-auto-c4-020": {
+        "events": 3473,
+        "tokens": 2602117,
+        "template": "pr_merger"
+      }
+    }
+  }
+}

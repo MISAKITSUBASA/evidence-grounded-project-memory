@@ -6,6 +6,8 @@ per event and entity-key consistency.
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field, ValidationError
 
 from pmem.events.schema import Event
@@ -76,14 +78,35 @@ def render_event(e: Event, max_chars: int = 12000) -> str:
     return head + "\n" + body
 
 
-def build_messages(e: Event, existing_keys: list[str]) -> list[dict]:
+# Cap on the existing-key list in the prompt (config ``extract_key_cap``). The full list grows to thousands of keys
+# on a 3,500-event window. Below the cap every key is listed (the litestar pilot never reached it: 22 keys).
+MAX_KEYS = 200
+_TOK = re.compile(r"[a-z0-9]+")
+
+
+def select_keys(existing_keys: list[str], e: Event, max_keys: int = MAX_KEYS) -> list[str]:
+    """All keys if there are at most ``max_keys``; otherwise the keys sharing the most word tokens with the event
+    (title, body, file paths), ties broken by recency, filled up with the most recent keys. Deterministic."""
+    if len(existing_keys) <= max_keys:
+        return list(existing_keys)
+    text = set(_TOK.findall(" ".join([e.title or "", e.body or "", " ".join(e.files or [])]).lower()))
+    order = {k: i for i, k in enumerate(existing_keys)}  # later = more recent
+    scored = [(len(set(_TOK.findall(k.lower())) & text), order[k], k) for k in existing_keys]
+    hits = [k for s, _, k in sorted(scored, key=lambda t: (-t[0], -t[1])) if s > 0][:max_keys]
+    rest = [k for k in reversed(existing_keys) if k not in set(hits)][: max_keys - len(hits)]
+    return hits + rest
+
+
+def build_messages(e: Event, existing_keys: list[str], max_keys: int = MAX_KEYS) -> list[dict]:
+    existing_keys = select_keys(existing_keys, e, max_keys)
     keys = ", ".join(sorted(existing_keys)) if existing_keys else "(none yet)"
     return [{"role": "user", "content": f"Existing entity keys: {keys}\n\n<event>\n{render_event(e)}\n</event>"}]
 
 
-def extract(client: LLMClient, e: Event, existing_keys: list[str], *, tag: str = "extract") -> tuple[list[Claim], dict]:
+def extract(client: LLMClient, e: Event, existing_keys: list[str], *, tag: str = "extract",
+            max_keys: int = MAX_KEYS) -> tuple[list[Claim], dict]:
     """Returns (claims, info). Invalid output is retried once, then rejected (guardrail iii)."""
-    msgs = build_messages(e, existing_keys)
+    msgs = build_messages(e, existing_keys, max_keys)
     info = {"event_id": e.event_id, "input_tokens": 0, "output_tokens": 0, "cost_usd": 0.0, "cached": True,
             "rejected": False}
     for attempt in range(2):

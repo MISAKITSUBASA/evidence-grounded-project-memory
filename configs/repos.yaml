@@ -29,3 +29,39 @@ repos:
       event_id: pr:4774:merged
     selection: argmax 3*reversal_title_clues + in-window open->close pairs over all
       windows
+- id: python-sdk
+  name: modelcontextprotocol/python-sdk
+  role: eval
+  default_branch: main
+  head_sha: 77001c96f9507be0f4d009b83210a384a5e08bda
+  fetch_since: '2025-12-01T00:00:00Z'
+  fetched_at: '2026-12-01T18:43:07Z'
+  license: MIT
+  bot_logins: []
+  eval:
+    start_seq: 1180
+    end_seq: 4679
+    start_ts: '2026-01-22T11:22:31Z'
+    end_ts: '2026-06-03T12:28:49Z'
+    n_events: 3500
+    reversal_title_clues: 139
+    reopened: 5
+    prs_closed_unmerged: 351
+    in_window_state_changes: 501
+    score: 1284
+    checkpoints:
+    - seq: 2054
+      as_of: '2026-02-18T11:49:30Z'
+      event_id: issue:2021:comment:3920379535
+    - seq: 2929
+      as_of: '2026-03-16T13:06:14Z'
+      event_id: pr:2299:closed
+    - seq: 3804
+      as_of: '2026-05-01T00:56:52Z'
+      event_id: pr:2524:opened
+    - seq: 4679
+      as_of: '2026-06-03T12:28:49Z'
+      event_id: issue:1573:comment:4612299340
+    est_tokens: 2676058
+    selection: 'argmax over 13 windows of size 3500 (stride 25): 3*reversal_title_clues
+      + 3*reopened + prs_closed_unmerged + in-window state changes'

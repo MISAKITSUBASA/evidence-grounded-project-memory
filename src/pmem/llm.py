@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -162,8 +163,11 @@ class LLMClient:
         path = str(db_path or llm.get("cache_path", "data/cache/llm.sqlite"))
         if path != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(path)
+        # shared by worker threads (parallel relate/verify) and by other processes using the same cache file
+        self.db = sqlite3.connect(path, check_same_thread=False, timeout=120)
         self.db.executescript(SCHEMA)
+        self._lock = threading.RLock()  # serializes cache/usage access and the budget gate
+        self._inflight = 0.0  # worst-case cost of calls currently running in other threads
 
     @property
     def backend(self) -> Backend:
@@ -173,6 +177,10 @@ class LLMClient:
 
     # ---------------------------------------------------------------- accounting
     def spent(self, scope: str | None = None) -> float:
+        with self._lock:
+            return self._spent(scope)
+
+    def _spent(self, scope: str | None = None) -> float:
         r = self.db.execute(
             "SELECT COALESCE(SUM(cost_usd),0) FROM usage WHERE scope=? AND cached=0", (scope or self.scope,)
         ).fetchone()
@@ -193,7 +201,7 @@ class LLMClient:
         }
 
     def _log(self, tag, model, it, ot, cost, lat, cached, key):
-        with self.db:
+        with self._lock, self.db:
             self.db.execute(
                 "INSERT INTO usage (ts, run_id, scope, tag, model, input_tokens, output_tokens, cost_usd, latency_s, "
                 "cached, cache_key) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
@@ -221,9 +229,10 @@ class LLMClient:
                    "max_tokens": max_tokens, "seed": seed, "json_schema": json_schema, "effort": effort}
         key = hashlib.sha256(json.dumps(key_obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
-        row = self.db.execute(
-            "SELECT response, input_tokens, output_tokens, stop_reason FROM cache WHERE key=?", (key,)
-        ).fetchone()
+        with self._lock:
+            row = self.db.execute(
+                "SELECT response, input_tokens, output_tokens, stop_reason FROM cache WHERE key=?", (key,)
+            ).fetchone()
         if row:
             text, it, ot, stop = row
             cost = price(self.cfg, model, it, ot)
@@ -233,26 +242,39 @@ class LLMClient:
         # Budget gate: worst case of this call must fit.
         est_in = len(json.dumps(messages)) // 3 + len(system or "") // 3
         worst = price(self.cfg, model, est_in, max_tokens)
-        spent = self.spent()
-        if spent + worst > self.budget:
-            raise BudgetExceeded(
-                f"budget {self.budget:.2f} USD (scope={self.scope}) would be exceeded: spent {spent:.4f}, "
-                f"worst case of next call {worst:.4f}"
-            )
+        with self._lock:
+            spent = self._spent() + self._inflight
+            if spent + worst > self.budget:
+                raise BudgetExceeded(
+                    f"budget {self.budget:.2f} USD (scope={self.scope}) would be exceeded: spent {spent:.4f} "
+                    f"(incl. in-flight worst cases), worst case of next call {worst:.4f}"
+                )
+            self._inflight += worst
+        try:
+            r = self._call(model, system, messages, max_tokens, temperature, json_schema, effort)
+        finally:
+            with self._lock:
+                self._inflight -= worst
+        return self._finish(r, tag, model, key, json_schema)
 
+    def _call(self, model, system, messages, max_tokens, temperature, json_schema, effort):
         t0 = time.time()
         r = self.backend.call(
             model=model, system=system, messages=messages, max_tokens=max_tokens,
             temperature=None if model in self.no_sampling else temperature,
             json_schema=json_schema, effort=effort,
         )
-        lat = time.time() - t0
+        r.latency_s = time.time() - t0  # type: ignore[attr-defined]
+        return r
+
+    def _finish(self, r, tag, model, key, json_schema) -> Result:
+        lat = getattr(r, "latency_s", 0.0)
         cost = price(self.cfg, model, r.input_tokens, r.output_tokens)
         self._log(tag, model, r.input_tokens, r.output_tokens, cost, lat, False, key)
         if r.stop_reason == "refusal":
             raise LLMRefusal(f"model refused (tag={tag})")
         if r.stop_reason != "max_tokens":  # never cache truncated output
-            with self.db:
+            with self._lock, self.db:
                 self.db.execute(
                     "INSERT OR REPLACE INTO cache VALUES (?,?,?,?,?,?,?)",
                     (key, model, r.text, r.input_tokens, r.output_tokens, r.stop_reason,

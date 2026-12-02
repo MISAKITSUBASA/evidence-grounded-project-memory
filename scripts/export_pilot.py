@@ -49,11 +49,13 @@ def md_event(e) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repo_id")
+    ap.add_argument("--window", default="pilot", help="repos.yaml window key (pilot | eval)")
     ap.add_argument("--config", type=Path, default=Path("configs/repos.yaml"))
     a = ap.parse_args()
     cfg = yaml.safe_load(a.config.read_text())
     rc = next(r for r in cfg["repos"] if r["id"] == a.repo_id)
-    p = rc["pilot"]
+    p = rc[a.window]
+    wname = "pilot window" if a.window == "pilot" else f"{a.window} window"
     store = EventStore(Path("data/events") / f"{a.repo_id}.sqlite")
     win = store.by_seq_range(rc["name"], p["start_seq"], p["end_seq"] + 1, rc["fetched_at"])
     out = Path("data/pilot") / a.repo_id
@@ -61,7 +63,7 @@ def main() -> int:
 
     cp_lines = "\n".join(f"- checkpoint {i + 1}: as_of `{c['as_of']}` (after seq {c['seq']}, `{c['event_id']}`)"
                          for i, c in enumerate(p["checkpoints"]))
-    head = f"""# {rc['name']} — pilot window ({len(win)} events)
+    head = f"""# {rc['name']} — {wname} ({len(win)} events)
 
 Window: seq {p['start_seq']}–{p['end_seq']}, {p['start_ts']} → {p['end_ts']}.
 Checkpoints (a question asked at a checkpoint may only use events up to and including that seq):
@@ -94,7 +96,7 @@ Links: PR/issue N is https://github.com/{rc['name']}/issues/N (GitHub redirects 
     lines = [f"# Decision-reversal leads — {rc['name']}", "",
              "Keyword leads only (revert / switch to / replace / migrate / instead of / deprecate / remove / drop support /"
              " rollback / rename / breaking). They are reading aids, not answers: read the discussion before writing a question.",
-             "", f"## Inside the pilot window ({len(in_win)} titled events)", ""]
+             "", f"## Inside the {wname} ({len(in_win)} titled events)", ""]
     lines += [f"- seq {e.seq} · {e.ts} · `{e.event_id}` · {e.kind} · {e.title}" for e in in_win] or ["- (none)"]
     lines += ["", f"## Comments/reviews in the window whose text mentions a keyword ({len(body_hits)})", ""]
     for e in body_hits:

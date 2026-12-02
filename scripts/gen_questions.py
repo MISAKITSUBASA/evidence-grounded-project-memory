@@ -22,6 +22,7 @@ def main() -> int:
     ap.add_argument("repo_id")
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--max-per-checkpoint", type=int, default=40)
+    ap.add_argument("--template-caps", help='per-checkpoint caps, e.g. "pr_status=6,issue_status=3"')
     ap.add_argument("--config", type=Path, default=Path("configs/repos.yaml"))
     a = ap.parse_args()
     rc = next(r for r in yaml.safe_load(a.config.read_text())["repos"] if r["id"] == a.repo_id)
@@ -30,7 +31,8 @@ def main() -> int:
     evs = store.by_seq_range(rc["name"], w["start_seq"], w["end_seq"] + 1, rc["fetched_at"])
     cps = [Checkpoint(c["as_of"], c["seq"]) for c in w["checkpoints"]]
     git_dir = Path("data/raw") / rc["name"].replace("/", "__") / "git"
-    qs = generate(a.repo_id, evs, cps, git_name_status(git_dir), a.max_per_checkpoint)
+    caps = {k: int(v) for k, v in (kv.split("=") for kv in a.template_caps.split(","))} if a.template_caps else None
+    qs = generate(a.repo_id, evs, cps, git_name_status(git_dir), a.max_per_checkpoint, caps)
     out = Path("data/questions") / f"{a.repo_id}{'_pilot' if a.pilot else ''}_auto.jsonl"
     dump(qs, out)
     stats = {"questions": len(qs), "answer_changed": sum(q.answer_changed for q in qs),

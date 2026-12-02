@@ -11,12 +11,14 @@ from __future__ import annotations
 from pmem.events.schema import Event
 from pmem.llm import LLMClient
 
-from .extract import Claim, extract
+from .extract import MAX_KEYS, Claim, extract
 
 
 class ClaimStream:
-    def __init__(self, client: LLMClient):
+    def __init__(self, client: LLMClient, key_cap: int | None = None):
         self.client = client
+        self.key_cap = key_cap or int(client.cfg.get("extract_key_cap", MAX_KEYS))
+        self.capped_events = 0  # events whose prompt listed only key_cap of the existing keys
         self.keys: list[str] = []
         self.cost = 0.0  # newly billed (cache misses only)
         self.input_tokens = 0  # including cache hits, for cost-per-config reporting
@@ -24,7 +26,9 @@ class ClaimStream:
         self.rejected = 0
 
     def claims(self, e: Event) -> list[Claim]:
-        cs, info = extract(self.client, e, self.keys)
+        if len(self.keys) > self.key_cap:
+            self.capped_events += 1
+        cs, info = extract(self.client, e, self.keys, max_keys=self.key_cap)
         self.cost += info["cost_usd"]
         self.input_tokens += info["input_tokens"]
         self.output_tokens += info["output_tokens"]

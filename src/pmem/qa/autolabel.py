@@ -66,6 +66,7 @@ def generate(
     checkpoints: list[Checkpoint],
     name_status: Callable[[str], list[tuple[str, str]]] | None = None,
     max_per_checkpoint: int = 40,
+    template_caps: dict[str, int] | None = None,
 ) -> list[Question]:
     """``events`` must be the ingest stream in seq order. ``name_status(sha)`` -> [(A|M|D, path)]."""
     out: list[Question] = []
@@ -140,7 +141,8 @@ def generate(
         per: dict[str, int] = defaultdict(int)
         chosen = []
         for template, key, q in cands:
-            if per[template] >= PER_TEMPLATE_CAP.get(template, 5) or len(chosen) >= max_per_checkpoint:
+            caps = template_caps or PER_TEMPLATE_CAP
+            if per[template] >= caps.get(template, 5) or len(chosen) >= max_per_checkpoint:
                 continue
             per[template] += 1
             chosen.append(q)

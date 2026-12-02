@@ -71,9 +71,11 @@ def run(
 ) -> dict:
     out = out_root / run_id
     out.mkdir(parents=True, exist_ok=True)
+    # several processes may write different configurations into the same run directory: merge, don't clobber
+    prev_cfg = json.loads((out / "config.json").read_text()) if (out / "config.json").exists() else {}
     (out / "config.json").write_text(json.dumps({
         "run_id": run_id, "repo": repo, "git_sha": git_sha(), "started": dt.datetime.now(dt.timezone.utc).isoformat(),
-        "configs": list(systems), "n_events": len(events), "n_questions": len(questions),
+        "configs": sorted(set(prev_cfg.get("configs", [])) | set(systems)), "n_events": len(events), "n_questions": len(questions),
         "event_seq_range": [events[0].seq, events[-1].seq] if events else None, "config": config_snapshot or {},
     }, indent=2))
     summary = {}
@@ -92,9 +94,13 @@ def run(
                                         max(sum(len(r["cited_ok"]) for r in rows), 1), 4))
         s.update(citation_stats(rows))
         s["answer_cost_usd"] = round(sum(r["answer_cost_usd"] for r in rows), 6)
+        if getattr(system, "cap_stats", None) is not None:
+            s["relate_candidate_cap"] = {"cap": system.candidate_cap, **system.cap_stats}
         stream = getattr(system, "stream", None)
         if stream is not None:
             s["extract_tokens_in_out_incl_cache"] = [stream.input_tokens, stream.output_tokens]
+            s["extract_key_cap"] = {"cap": stream.key_cap, "events_capped": stream.capped_events,
+                                    "final_keys": len(stream.keys)}
         # every LLM call made while running this configuration, by tag; billed = cache misses only,
         # token_cost = tokens x price including cache hits (what the config would cost on its own)
         s["llm_usage_by_tag"] = {
@@ -106,5 +112,7 @@ def run(
         }
         summary[name] = s
         log(f"{name}: accuracy={s['accuracy']} stale={s['stale_rate_on_changed']} n={s['n']}")
-    (out / "summary.json").write_text(json.dumps(summary, indent=2))
+        merged = json.loads((out / "summary.json").read_text()) if (out / "summary.json").exists() else {}
+        merged[name] = s
+        (out / "summary.json").write_text(json.dumps(merged, indent=2))  # written after each configuration
     return summary

@@ -1,7 +1,7 @@
 # Project-wide defaults. See PROJECT_GUIDE.md §2 (D3, D4, D6) and §6.1.
 llm:
   model: claude-haiku-5-5        # D3 (decided 2026-11-11): one small model shared by all configurations; replaceable
-  budget_usd: 10.0               # D4 (decided 2026-11-11): pilot cap, enforced by src/pmem/llm.py
+  budget_usd: 15.0               # D4: pilot cap 10 (2026-11-11), raised to 15 for the second repo (2026-12-01); enforced by src/pmem/llm.py
   budget_scope: pilot            # spend is summed per scope; start a new scope for the main run
   effort: low                    # Haiku 5.5 defaults to medium; low keeps extraction/answers cheap
   cache_path: data/cache/llm.sqlite
@@ -28,6 +28,12 @@ retrieval_top_k: 8
 context_budget_tokens: 2000   # same retrieval budget for configs (3)(4)(5)
 full_context_max_tokens: 80000   # config (1): estimated tokens; real prompts must stay under the 100k price tier
 chunk_tokens: 400
+# Extraction prompt: at most this many existing entity keys (all of them below the cap). Above it: the keys sharing
+# the most word tokens with the event's title/body/file paths (ties: most recent), filled with the most recent keys.
+extract_key_cap: 200
+# Config (5): at most this many candidate records per claim for relation classification (each costs n samples).
+# Exact (entity, attribute) matches newest first, then embedding matches by similarity.
+relate_candidate_cap: 5
 # Config (5) evidence verifier: what the LLM entailment check reads. "event" (whole event, truncated) or "span"
 # (quoted span only; the original strict check). The verbatim-span check runs in both modes.
 verify_scope: event

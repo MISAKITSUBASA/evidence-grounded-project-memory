@@ -1,0 +1,27 @@
+{
+  "events": 10373,
+  "by_kind": {
+    "comment": 5306,
+    "commit": 437,
+    "issue_closed": 558,
+    "issue_opened": 591,
+    "issue_reopened": 7,
+    "pr_closed": 1105,
+    "pr_merged": 491,
+    "pr_opened": 1583,
+    "pr_review": 295
+  },
+  "first_ts": "2025-12-01T08:00:11Z",
+  "last_ts": "2026-12-01T18:38:59Z",
+  "text_chars": 23620427,
+  "est_tokens_chars_div_4": 5905106,
+  "dropped": {
+    "bot_pr_opened_closed": 53,
+    "bot_issue": 1,
+    "bot_comment": 625,
+    "bot_review_comment": 1855
+  },
+  "out_of_window": 590,
+  "repo": "modelcontextprotocol/python-sdk",
+  "head_sha": "77001c96f9507be0f4d009b83210a384a5e08bda"
+}

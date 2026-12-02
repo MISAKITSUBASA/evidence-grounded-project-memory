@@ -11,6 +11,7 @@ Ablation switches: ``rule_mode`` ("rules" | "llm_only", ablation A), ``verify_ev
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 from pmem.baselines.base import RECORDS_HEADER, ContextBundle, est_tokens
@@ -52,12 +53,19 @@ class ReconciledMemory:
     def __init__(self, client: LLMClient, stream: ClaimStream | None = None, *, embed_fn=None, tau: float = 2 / 3,
                  n_samples: int = 3, rule_mode: str = "rules", verify_evidence: bool = True, budget_tokens: int = 2000,
                  store: MemoryStore | None = None, repo: str = "", verify_scope: str = "event",
-                 lookup: MetadataLookup | None = None, name: str | None = None):
+                 lookup: MetadataLookup | None = None, name: str | None = None, workers: int = 1,
+                 candidate_cap: int | None = None):
         self.client = client
         self.stream = stream or ClaimStream(client)
         self.embed_fn, self.tau, self.n, self.rule_mode = embed_fn, tau, n_samples, rule_mode
         self.verify_evidence, self.budget, self.repo = verify_evidence, budget_tokens, repo
         self.verify_scope, self.lookup = verify_scope, lookup
+        self.candidate_cap = candidate_cap
+        self.cap_stats = {"claims_with_candidates": 0, "claims_capped": 0}
+        # workers > 1: verification of an event's claims and relate calls of one claim run concurrently. The
+        # order of reconciliation (and so every decision) is the same as with workers=1.
+        self.pool = ThreadPoolExecutor(workers) if workers > 1 else None
+        self.sample_pool = ThreadPoolExecutor(workers * 3) if workers > 1 else None
         if name:
             self.name = name
         self.store = store or MemoryStore()
@@ -69,8 +77,13 @@ class ReconciledMemory:
         if self.lookup is not None:
             self.lookup.ingest(e)
         self._pr_lifecycle(e)
-        for c in self.stream.claims(e):
-            self._reconcile(c, e)
+        claims = self.stream.claims(e)
+        if self.verify_evidence and self.pool is not None and len(claims) > 1:
+            verdicts = list(self.pool.map(lambda c: verify(c, e, self.client, scope=self.verify_scope), claims))
+        else:
+            verdicts = [None] * len(claims)
+        for c, v in zip(claims, verdicts):
+            self._reconcile(c, e, v)
 
     def _pr_lifecycle(self, e: Event) -> None:
         if e.kind == "pr_merged":
@@ -106,22 +119,30 @@ class ReconciledMemory:
                    status_reason=reason)
         return self.store.add(r, e.event_id, c.evidence_span, True, e.seq)
 
-    def _reconcile(self, c: Claim, e: Event) -> None:
+    def _reconcile(self, c: Claim, e: Event, verdict: tuple[bool, str] | None = None) -> None:
         cj = c.model_dump()
         if self.verify_evidence:
-            ok, why = verify(c, e, self.client, scope=self.verify_scope)
+            ok, why = verdict or verify(c, e, self.client, scope=self.verify_scope)
             if not ok:
                 self.store.audit(e.seq, e.event_id, cj, None, None, None, "REJECT", why)
                 return
-        cands = candidates(self.store, c, self.embed_fn)
+        cst: dict = {}
+        cands = candidates(self.store, c, self.embed_fn, cap=self.candidate_cap, stats=cst)
+        if cands:
+            self.cap_stats["claims_with_candidates"] += 1
+            self.cap_stats["claims_capped"] += int(cst.get("capped", False))
         base_status = "active" if e.authority >= 2 else "proposed"
         if not cands:
             r = self._new_record(c, e, base_status, 1.0, None)
             self.store.audit(e.seq, e.event_id, cj, None, None, None, "ADD_NEW", "no_candidates")
             return
         scored = []
-        for rec in cands:
-            lab, agr, _ = relate(self.client, c, e, rec, n=self.n)
+        if self.pool is not None:
+            results = list(self.pool.map(lambda rec: relate(self.client, c, e, rec, n=self.n, pool=self.sample_pool),
+                                         cands))
+        else:
+            results = [relate(self.client, c, e, rec, n=self.n) for rec in cands]
+        for rec, (lab, agr, _) in zip(cands, results):
             scored.append((PRIORITY[lab], -agr, rec.created_seq, lab, agr, rec))
         scored.sort(key=lambda t: t[:3])
         _, _, _, lab, agr, old = scored[0]
@@ -180,7 +201,8 @@ class ReconciledMemory:
 
 
 def make_full_system(client: LLMClient, cfg: dict, embed_fn, *, use_lookup: bool = True, name_status=None,
-                     name: str | None = None) -> ReconciledMemory:
+                     name: str | None = None, workers: int = 1) -> ReconciledMemory:
     return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"],
                             verify_scope=cfg.get("verify_scope", "event"),
-                            lookup=MetadataLookup(name_status) if use_lookup else None, name=name)
+                            lookup=MetadataLookup(name_status) if use_lookup else None, name=name, workers=workers,
+                            candidate_cap=cfg.get("relate_candidate_cap"))

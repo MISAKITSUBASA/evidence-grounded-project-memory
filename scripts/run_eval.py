@@ -31,7 +31,7 @@ NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapp
          "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup"}
 
 
-def make_systems(names, client, cfg, name_status=None):
+def make_systems(names, client, cfg, name_status=None, workers=1):
     def emb(texts, query=False):
         return embed(texts, cfg["embedding_model"], query=query)
 
@@ -47,8 +47,9 @@ def make_systems(names, client, cfg, name_status=None):
     }
     try:
         from pmem.memory.pipeline import make_full_system  # stage 4
-        table["5"] = lambda: make_full_system(client, cfg, emb, name_status=name_status)
-        table["5n"] = lambda: make_full_system(client, cfg, emb, use_lookup=False, name="5_reconciled_nolookup")
+        table["5"] = lambda: make_full_system(client, cfg, emb, name_status=name_status, workers=workers)
+        table["5n"] = lambda: make_full_system(client, cfg, emb, use_lookup=False, name="5_reconciled_nolookup",
+                                               workers=workers)
     except ImportError:
         pass
     return {NAMES[n]: table[n] for n in names}
@@ -63,6 +64,8 @@ def main() -> int:
     ap.add_argument("--run-id")
     ap.add_argument("--allow-large", action="store_true")
     ap.add_argument("--limit-questions", type=int)
+    ap.add_argument("--stop-at", type=float, help="lower the budget cap for this process (USD, scope total)")
+    ap.add_argument("--workers", type=int, default=1, help="config 5: concurrent verify/relate calls")
     ap.add_argument("--verify-scope", choices=["event", "span"], help="override verify_scope from the config")
     a = ap.parse_args()
     if a.window != "pilot" and not a.allow_large:
@@ -70,6 +73,8 @@ def main() -> int:
         return 2
     load_dotenv(".env")
     cfg = load_config()
+    if a.stop_at is not None:
+        cfg["llm"]["budget_usd"] = min(float(cfg["llm"]["budget_usd"]), a.stop_at)
     if a.verify_scope:
         cfg["verify_scope"] = a.verify_scope
     rc = next(r for r in yaml.safe_load(Path("configs/repos.yaml").read_text())["repos"] if r["id"] == a.repo)
@@ -83,7 +88,7 @@ def main() -> int:
     client = LLMClient(cfg, run_id=run_id)
     git_dir = Path("data/raw") / rc["name"].replace("/", "__") / "git"  # read-only: git show --name-status
     name_status = git_name_status(git_dir) if git_dir.exists() else None
-    systems = make_systems(a.configs.split(","), client, cfg, name_status)
+    systems = make_systems(a.configs.split(","), client, cfg, name_status, a.workers)
     summary = run(run_id, rc["name"], events, qs, systems, client, client, config_snapshot=cfg,
                   log=lambda m: print(m, file=sys.stderr))
     print(f"results/{run_id}/summary.json; spent in scope {client.spent():.4f} USD")
