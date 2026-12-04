@@ -1,5 +1,7 @@
 # Question files
 
+**Manual questions are written in `<repo>_manual.csv` and converted with `scripts/questions_from_csv.py <repo>`; see `docs/ANNOTATION_HOWTO.md`.** The `<repo>.jsonl` file is generated from the CSV — edit the CSV, not the JSONL.
+
 One file per repo: `data/questions/<repo_id>.jsonl`, one JSON object per line (PROJECT_GUIDE.md §5 stage 2).
 `litestar.jsonl` starts empty; the 20 pilot questions are written **by the two members by hand** while reading
 `data/pilot/litestar/events.md` (and `reversal_clues.md`), with each question timed in
