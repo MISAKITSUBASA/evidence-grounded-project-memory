@@ -173,3 +173,28 @@ def test_record_contexts_put_event_ids_first():
     rec_lines = [l for l in t.splitlines() if l.startswith("- ")]
     assert rec_lines and all(l.startswith("- [events: ") for l in rec_lines)
     assert "Cite only those event_ids" in t and "r0000" not in t
+
+
+# ---------------------------------------------------------------- 3L: RAG + the same lookup
+def test_rag_lookup_prepends_same_facts_and_respects_as_of():
+    from pmem.baselines.base import ContextBundle
+    from pmem.baselines.rag_lookup import RAGLookup
+
+    class StubRAG:
+        def ingest(self, e):
+            pass
+
+        def context_for(self, q, as_of):
+            return ContextBundle("[c1 | ts | commit | dave]\nchunk", ["c1"], 5)
+
+    m = RAGLookup(StubRAG(), MetadataLookup())
+    five = ReconciledMemory(fake_client(), lookup=MetadataLookup())
+    for e in EVENTS:
+        m.ingest(e)
+        five.lookup.ingest(e)
+    early = m.context_for("Who merged PR #7?", "2026-01-02T00:00:00Z")
+    assert "bob" not in early.text and early.text.startswith("Deterministic lookup")
+    late = m.context_for("Who merged PR #7?", "2026-01-04T00:00:00Z")
+    assert late.text.startswith(five.lookup.render("Who merged PR #7?", "2026-01-04T00:00:00Z")[0])
+    assert "merged by bob" in late.text and late.source_event_ids[-1] == "c1" and "pr:7:merged" in late.source_event_ids
+    assert m.context_for("unrelated question", "2026-01-04T00:00:00Z").text.startswith("[c1")

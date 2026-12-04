@@ -1,0 +1,38 @@
+{
+  "3L_rag_lookup": {
+    "n": 77,
+    "accuracy": 0.987,
+    "abstain_rate": 0.013,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 1.0,
+    "accuracy_unchanged": 0.9836,
+    "n_changed": 16,
+    "accuracy_by_category": {
+      "attribution": 1.0,
+      "impl_status": 0.9231,
+      "workflow": 1.0
+    },
+    "attribution_accuracy": 1.0,
+    "answer_input_tokens": 178374,
+    "answer_output_tokens": 4757,
+    "mean_context_tokens_est": 1912.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 1.0,
+    "citations_raw": 99,
+    "invalid_citation_rate_raw": 0.0,
+    "citation_dropped_rate": 0.0,
+    "citations_normalized": 0,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.020216,
+    "llm_usage_by_tag": {
+      "answer:3L_rag_lookup": {
+        "calls": 77,
+        "billed_usd": 0.016502,
+        "token_cost_usd": 0.020216,
+        "input_tokens": 178374,
+        "output_tokens": 4757
+      }
+    }
+  }
+}

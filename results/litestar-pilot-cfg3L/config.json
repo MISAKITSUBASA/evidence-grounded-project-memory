@@ -1,0 +1,50 @@
+{
+  "run_id": "litestar-pilot-cfg3L",
+  "repo": "litestar-org/litestar",
+  "git_sha": "702ecbd8eca35a5846bb5d7ac337737df4c3ce40",
+  "started": "2026-12-04T21:44:31.393990+00:00",
+  "configs": [
+    "3L_rag_lookup"
+  ],
+  "n_events": 100,
+  "n_questions": 77,
+  "event_seq_range": [
+    1322,
+    1421
+  ],
+  "config": {
+    "llm": {
+      "model": "claude-haiku-5-5",
+      "budget_usd": 12.0,
+      "budget_scope": "pilot",
+      "effort": "low",
+      "cache_path": "data/cache/llm.sqlite",
+      "no_sampling_params": [
+        "claude-haiku-5-5"
+      ]
+    },
+    "pricing": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "long_context_threshold": 100000,
+        "input_long": 0.5,
+        "output_long": 2.5,
+        "cache_read": 0.01,
+        "cache_write_5m": 0.125,
+        "cache_read_long": 0.05,
+        "cache_write_5m_long": 0.625
+      }
+    },
+    "tau": 0.6667,
+    "retrieval_top_k": 8,
+    "context_budget_tokens": 2000,
+    "full_context_max_tokens": 80000,
+    "chunk_tokens": 400,
+    "extract_key_cap": 200,
+    "relate_candidate_cap": 5,
+    "verify_scope": "event",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "seed": 0
+  }
+}

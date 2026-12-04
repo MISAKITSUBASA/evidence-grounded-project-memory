@@ -64,6 +64,22 @@
         "factual": 0.4167
       }
     },
+    "3L_rag_lookup": {
+      "litestar": {
+        "overall": 0.987,
+        "abstain": 0.013,
+        "attribution": 1.0,
+        "status": 1.0,
+        "factual": 0.9231
+      },
+      "python-sdk": {
+        "overall": 0.9125,
+        "abstain": 0.075,
+        "attribution": 1.0,
+        "status": 1.0,
+        "factual": 0.4167
+      }
+    },
     "4_append_only": {
       "litestar": {
         "overall": 0.4545,
@@ -166,6 +182,20 @@
       "python-sdk": {
         "citations_raw": 93,
         "invalid_citation_rate_raw": 0.0323,
+        "citation_dropped_rate": 0.0,
+        "rows_citations_invalid": 0
+      }
+    },
+    "3L_rag_lookup": {
+      "litestar": {
+        "citations_raw": 99,
+        "invalid_citation_rate_raw": 0.0,
+        "citation_dropped_rate": 0.0,
+        "rows_citations_invalid": 0
+      },
+      "python-sdk": {
+        "citations_raw": 98,
+        "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
       }
@@ -288,7 +318,69 @@
       },
       "total": 0.0279
     },
-    "scope_total_pilot": 10.6035
+    "3L": {
+      "by_tag": {
+        "answer:3L_rag_lookup": 0.0332
+      },
+      "total": 0.0332
+    },
+    "scope_total_pilot": 10.6366
+  },
+  "pairs": {
+    "structuring loses information? (RAG vs append-only)": {
+      "litestar": {
+        "3_rag": 0.9351,
+        "4_append_only": 0.4545,
+        "only 3_rag correct": 37,
+        "only 4_append_only correct": 0,
+        "both correct": 35,
+        "neither": 5
+      },
+      "python-sdk": {
+        "3_rag": 0.725,
+        "4_append_only": 0.325,
+        "only 3_rag correct": 34,
+        "only 4_append_only correct": 2,
+        "both correct": 24,
+        "neither": 20
+      }
+    },
+    "reconciliation helps? (both without lookup)": {
+      "litestar": {
+        "4_append_only": 0.4545,
+        "5_reconciled_nolookup": 0.4675,
+        "only 4_append_only correct": 2,
+        "only 5_reconciled_nolookup correct": 3,
+        "both correct": 33,
+        "neither": 39
+      },
+      "python-sdk": {
+        "4_append_only": 0.325,
+        "5_reconciled_nolookup": 0.1625,
+        "only 4_append_only correct": 17,
+        "only 5_reconciled_nolookup correct": 4,
+        "both correct": 9,
+        "neither": 50
+      }
+    },
+    "advantage with lookup on both sides? (RAG+lookup vs reconciled)": {
+      "litestar": {
+        "3L_rag_lookup": 0.987,
+        "5_reconciled": 0.9091,
+        "only 3L_rag_lookup correct": 6,
+        "only 5_reconciled correct": 0,
+        "both correct": 70,
+        "neither": 1
+      },
+      "python-sdk": {
+        "3L_rag_lookup": 0.9125,
+        "5_reconciled": 0.9,
+        "only 3L_rag_lookup correct": 2,
+        "only 5_reconciled correct": 1,
+        "both correct": 71,
+        "neither": 6
+      }
+    }
   },
   "python_sdk_caps": {
     "relate_candidate_cap": {

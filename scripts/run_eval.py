@@ -17,6 +17,8 @@ from pmem.baselines.append_only import AppendOnly
 from pmem.baselines.full_context import FullContext
 from pmem.baselines.no_memory import NoMemory
 from pmem.baselines.rag import RAG
+from pmem.baselines.rag_lookup import RAGLookup
+from pmem.memory.lookup import MetadataLookup
 from pmem.baselines.rolling_summary import RollingSummary
 from pmem.embed import embed
 from pmem.eval.run import run
@@ -28,7 +30,7 @@ from pmem.qa.questions import load
 
 
 NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapped", "2": "2_rolling_summary", "3": "3_rag",
-         "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup"}
+         "3L": "3L_rag_lookup", "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup"}
 
 
 def make_systems(names, client, cfg, name_status=None, workers=1):
@@ -43,6 +45,9 @@ def make_systems(names, client, cfg, name_status=None, workers=1):
         "2": lambda: RollingSummary(client, every=20, max_tokens=1500),
         "3": lambda: RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"],
                          chunk_tokens=cfg["chunk_tokens"], model=cfg["embedding_model"]),
+        "3L": lambda: RAGLookup(RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"],
+                                    chunk_tokens=cfg["chunk_tokens"], model=cfg["embedding_model"]),
+                                MetadataLookup(name_status)),
         "4": lambda: AppendOnly(ClaimStream(client), budget_tokens=cfg["context_budget_tokens"], embed_fn=emb),
     }
     try:

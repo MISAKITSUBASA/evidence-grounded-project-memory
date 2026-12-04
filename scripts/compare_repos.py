@@ -20,14 +20,21 @@ LITESTAR = {
     "1_full_context": "results/litestar-pilot-cfg0-5/1_full_context.jsonl",
     "2_rolling_summary": "results/litestar-pilot-cfg0-5/2_rolling_summary.jsonl",
     "3_rag": "results/litestar-pilot-cfg0-5/3_rag.jsonl",
+    "3L_rag_lookup": "results/litestar-pilot-cfg3L/3L_rag_lookup.jsonl",
     "4_append_only": "results/litestar-pilot-cfg5-v3/4_append_only.jsonl",
     "5_reconciled": "results/litestar-pilot-cfg5-v4/5_reconciled.jsonl",
     "5_reconciled_nolookup": "results/litestar-pilot-cfg5-v4/5_reconciled_nolookup.jsonl",
 }
 SDK = {k: f"results/python-sdk-auto/{k}.jsonl" for k in LITESTAR}
+SDK["3L_rag_lookup"] = "results/python-sdk-auto-3L/3L_rag_lookup.jsonl"
+# The comparisons the table is built for (first vs second, same questions):
+PAIRS = {"structuring loses information? (RAG vs append-only)": ("3_rag", "4_append_only"),
+         "reconciliation helps? (both without lookup)": ("4_append_only", "5_reconciled_nolookup"),
+         "advantage with lookup on both sides? (RAG+lookup vs reconciled)": ("3L_rag_lookup", "5_reconciled")}
 AUDITS = {"litestar": "results/litestar-pilot-cfg5-v4/5_reconciled", "python-sdk": "results/python-sdk-auto/5_reconciled"}
 RUN_IDS = {"python-sdk": ["python-sdk-eval-prefetch", "python-sdk-auto"],
-           "litestar cap rerun": ["litestar-pilot-cfg5-v4"]}
+           "litestar cap rerun": ["litestar-pilot-cfg5-v4"],
+           "3L": ["litestar-pilot-cfg3L", "python-sdk-auto-3L"]}
 
 
 def decisions(prefix: str) -> dict:
@@ -51,6 +58,18 @@ def main():
                 "citations_raw", "invalid_citation_rate_raw", "citation_dropped_rate", "rows_citations_invalid")}
         if Path(f"{AUDITS[repo]}_audit.jsonl").exists():
             res["reconciliation"][repo] = decisions(AUDITS[repo])
+    res["pairs"] = {}
+    for label, (x, y) in PAIRS.items():
+        res["pairs"][label] = {}
+        for repo, src in (("litestar", LITESTAR), ("python-sdk", SDK)):
+            if not (Path(src[x]).exists() and Path(src[y]).exists()):
+                continue
+            a = {r["qid"]: r["label"] == "correct" for r in load(Path(src[x]))}
+            b = {r["qid"]: r["label"] == "correct" for r in load(Path(src[y]))}
+            res["pairs"][label][repo] = {
+                x: res["accuracy"][x][repo]["overall"], y: res["accuracy"][y][repo]["overall"],
+                f"only {x} correct": sum(a[q] and not b[q] for q in a), f"only {y} correct": sum(b[q] and not a[q] for q in a),
+                "both correct": sum(a[q] and b[q] for q in a), "neither": sum(not a[q] and not b[q] for q in a)}
     db = sqlite3.connect("data/cache/llm.sqlite")
     for name, ids in RUN_IDS.items():
         q = f"SELECT tag, ROUND(SUM(cost_usd),4) FROM usage WHERE cached=0 AND run_id IN ({','.join('?' * len(ids))}) GROUP BY tag"
