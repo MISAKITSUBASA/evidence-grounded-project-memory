@@ -111,7 +111,13 @@ def test_closed_pr_closes_its_proposed_records():
     pg = next(r for r in m.store.current(("superseded",)) if r.value == "postgres")
     assert pg.status_reason == "pr_closed" and pg.valid_to == "2026-03-01T00:00:00Z"
     assert next(r for r in m.store.current() if r.value == "sqlite").status == "active"
-    assert "postgres" not in m.context_for("db choice", "2026-04-01T00:00:00Z").text
+    # the rejected proposal stays visible as rejected (not as current state), citing the close event
+    after = m.context_for("db choice", "2026-04-01T00:00:00Z")
+    line = next(l for l in after.text.splitlines() if "postgres" in l)
+    assert "[REJECTED PROPOSAL: PR #2 closed without merging at 2026-03-01T00:00:00Z]" in line
+    assert "pr:2:closed" in line and "pr:2:closed" in after.source_event_ids
+    before = m.context_for("db choice", "2026-02-15T00:00:00Z").text
+    assert "[PROPOSED, not merged]" in before and "REJECTED" not in before
 
 
 def test_low_authority_comment_cannot_supersede_and_verification_rejects():

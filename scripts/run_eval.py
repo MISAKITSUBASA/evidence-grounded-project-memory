@@ -34,8 +34,18 @@ NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapp
 
 
 def make_systems(names, client, cfg, name_status=None, workers=1):
+    cache: dict[str, object] = {}
+
     def emb(texts, query=False):
-        return embed(texts, cfg["embedding_model"], query=query)
+        # memoized: candidate retrieval re-embeds every record for every claim; results are identical
+        if query:
+            return embed(texts, cfg["embedding_model"], query=True)
+        missing = [t for t in dict.fromkeys(texts) if t not in cache]
+        if missing:
+            for t, v in zip(missing, embed(missing, cfg["embedding_model"])):
+                cache[t] = v
+        import numpy as np
+        return np.stack([cache[t] for t in texts])
 
     table = {
         "0": lambda: NoMemory(),
@@ -70,6 +80,8 @@ def main() -> int:
     ap.add_argument("--allow-large", action="store_true")
     ap.add_argument("--limit-questions", type=int)
     ap.add_argument("--stop-at", type=float, help="lower the budget cap for this process (USD, scope total)")
+    ap.add_argument("--stop-after-last-checkpoint", action="store_true",
+                    help="ingest only up to the last question checkpoint (dev runs on a few early questions)")
     ap.add_argument("--workers", type=int, default=1, help="config 5: concurrent verify/relate calls")
     ap.add_argument("--verify-scope", choices=["event", "span"], help="override verify_scope from the config")
     a = ap.parse_args()
@@ -89,6 +101,9 @@ def main() -> int:
     qs = [q for f in a.questions for q in load(f)]
     if a.limit_questions:
         qs = qs[: a.limit_questions]
+    if a.stop_after_last_checkpoint and qs:
+        last = max(q.checkpoint_seq for q in qs if q.checkpoint_seq is not None)
+        events = [e for e in events if e.seq <= last]
     run_id = a.run_id or f"{a.repo}-{a.window}-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     client = LLMClient(cfg, run_id=run_id)
     git_dir = Path("data/raw") / rc["name"].replace("/", "__") / "git"  # read-only: git show --name-status

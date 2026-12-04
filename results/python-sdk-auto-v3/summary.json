@@ -1,0 +1,179 @@
+{
+  "5_reconciled": {
+    "n": 80,
+    "accuracy": 0.8875,
+    "abstain_rate": 0.1125,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 0.8594,
+    "accuracy_unchanged": 1.0,
+    "n_changed": 64,
+    "accuracy_by_category": {
+      "attribution": 1.0,
+      "impl_status": 0.25,
+      "workflow": 1.0
+    },
+    "attribution_accuracy": 1.0,
+    "answer_input_tokens": 201558,
+    "answer_output_tokens": 4351,
+    "mean_context_tokens_est": 2204.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 1.0,
+    "citations_raw": 86,
+    "invalid_citation_rate_raw": 0.0,
+    "citation_dropped_rate": 0.0,
+    "citations_normalized": 0,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.022331,
+    "relate_candidate_cap": {
+      "cap": 5,
+      "claims_with_candidates": 3008,
+      "claims_capped": 1612
+    },
+    "extract_tokens_in_out_incl_cache": [
+      11404873,
+      495160
+    ],
+    "extract_key_cap": {
+      "cap": 200,
+      "events_capped": 1676,
+      "final_keys": 350
+    },
+    "llm_usage_by_tag": {
+      "answer:3L_rag_lookup": {
+        "calls": 6,
+        "billed_usd": 0,
+        "token_cost_usd": 0.001802,
+        "input_tokens": 12059,
+        "output_tokens": 1192
+      },
+      "answer:3_rag": {
+        "calls": 6,
+        "billed_usd": 0,
+        "token_cost_usd": 0.001802,
+        "input_tokens": 12059,
+        "output_tokens": 1192
+      },
+      "answer:5_reconciled": {
+        "calls": 163,
+        "billed_usd": 0.034659,
+        "token_cost_usd": 0.046535,
+        "input_tokens": 410544,
+        "output_tokens": 10961
+      },
+      "answer:5_reconciled_nolookup": {
+        "calls": 83,
+        "billed_usd": 0.016999,
+        "token_cost_usd": 0.023732,
+        "input_tokens": 198242,
+        "output_tokens": 7816
+      },
+      "extract": {
+        "calls": 5103,
+        "billed_usd": 0,
+        "token_cost_usd": 1.811464,
+        "input_tokens": 14808930,
+        "output_tokens": 661142
+      },
+      "judge": {
+        "calls": 14,
+        "billed_usd": 0.000279,
+        "token_cost_usd": 0.000966,
+        "input_tokens": 8850,
+        "output_tokens": 162
+      },
+      "relate": {
+        "calls": 61800,
+        "billed_usd": 0,
+        "token_cost_usd": 4.680626,
+        "input_tokens": 41726733,
+        "output_tokens": 1015905
+      },
+      "verify": {
+        "calls": 4090,
+        "billed_usd": 0,
+        "token_cost_usd": 0.516893,
+        "input_tokens": 4977851,
+        "output_tokens": 38215
+      }
+    }
+  },
+  "5_reconciled_nolookup": {
+    "n": 80,
+    "accuracy": 0.3125,
+    "abstain_rate": 0.65,
+    "stale_rate_on_changed": 0.0469,
+    "accuracy_changed": 0.3906,
+    "accuracy_unchanged": 0.0,
+    "n_changed": 64,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "impl_status": 0.25,
+      "workflow": 0.6111
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 189984,
+    "answer_output_tokens": 4189,
+    "mean_context_tokens_est": 2055.9,
+    "truncated_contexts": 0,
+    "cited_valid_share": 1.0,
+    "citations_raw": 52,
+    "invalid_citation_rate_raw": 0.0,
+    "citation_dropped_rate": 0.0,
+    "citations_normalized": 0,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.021093,
+    "relate_candidate_cap": {
+      "cap": 5,
+      "claims_with_candidates": 3008,
+      "claims_capped": 1612
+    },
+    "extract_tokens_in_out_incl_cache": [
+      11404873,
+      495160
+    ],
+    "extract_key_cap": {
+      "cap": 200,
+      "events_capped": 1676,
+      "final_keys": 350
+    },
+    "llm_usage_by_tag": {
+      "answer:5_reconciled_nolookup": {
+        "calls": 80,
+        "billed_usd": 0.008736,
+        "token_cost_usd": 0.021093,
+        "input_tokens": 189984,
+        "output_tokens": 4189
+      },
+      "extract": {
+        "calls": 5901,
+        "billed_usd": 0,
+        "token_cost_usd": 2.254611,
+        "input_tokens": 18560495,
+        "output_tokens": 797123
+      },
+      "judge": {
+        "calls": 1,
+        "billed_usd": 0,
+        "token_cost_usd": 6.4e-05,
+        "input_tokens": 582,
+        "output_tokens": 11
+      },
+      "relate": {
+        "calls": 73353,
+        "billed_usd": 0,
+        "token_cost_usd": 5.567858,
+        "input_tokens": 49764921,
+        "output_tokens": 1182731
+      },
+      "verify": {
+        "calls": 4912,
+        "billed_usd": 0,
+        "token_cost_usd": 0.604469,
+        "input_tokens": 5812358,
+        "output_tokens": 46466
+      }
+    }
+  }
+}

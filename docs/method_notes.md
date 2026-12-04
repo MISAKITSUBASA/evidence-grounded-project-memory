@@ -92,3 +92,45 @@ the files named in each section.
   configs 4 and 5 run. The calls are byte-identical, so it changes no result.
 - **Relate samples stay at 3:** Haiku 5.5 does not accept a temperature, but the samples are not always identical.
   On the litestar pilot, 11 of 106 relate decisions had agreement 2/3.
+
+## 7. Reporting notes
+
+- **Reruns hit the cache.** The LLM disk cache is keyed on the full request (model, system prompt, messages,
+  temperature, max_tokens, seed, schema, effort). An identical rerun is served from the cache and gives identical output
+  at no cost. A rerun meant to measure variance must change the seed (and use a new run id); otherwise it measures
+  nothing.
+- **Shared extraction cost.** Configs 4 and 5 share the extraction cache, as do 5 and 5_reconciled_nolookup for
+  everything except answering. Billed cost lands on whichever ran first. For per-config cost, use tokens including cache
+  hits (`llm_usage_by_tag[*].token_cost_usd`, `extract_tokens_in_out_incl_cache`), not the billed amount.
+- **Usage overcounting.** When several processes write to one results directory, a configuration's
+  `llm_usage_by_tag` can include other processes' calls. Billed spend per round is taken from the usage table by run
+  id (`scripts/compare_repos.py`).
+
+## 8. Closed proposals stay visible (bug fix, 2026-12-04)
+
+- **The bug:** when a PR closed without merging, its proposed records became `superseded` with no successor, and
+  `context_for` dropped them entirely. That skip was an earlier fix to stop showing them as "replaced by None". The close
+  event was not attached as evidence either, so the fact that the proposal was rejected vanished from config 5's
+  memory.
+- **Effect on python-sdk:** of the 17 questions only config 4 got right (vs 5_reconciled_nolookup), 14 were "is PR #N
+  open, merged or closed?" for PRs closed without merging.
+- **The fix:**
+  - The close event is attached as evidence.
+  - At or after the close, such records are shown as `[REJECTED PROPOSAL: PR #N closed without merging at ts]`,
+    citing the close event. Before it they still show as `[PROPOSED, not merged]`.
+- **Before/after:** see `docs/case_studies.md`.
+- **Known limit:** record evidence has no timestamp. Evidence lists are only as-of-correct when the store holds no
+  events after `as_of`. That is always true in the eval loop (questions are asked right after the checkpoint event).
+  For as-of queries on a full store (the MCP demo), evidence must be filtered by event time.
+
+## 9. Evidence ids shown per record (fix, 2026-12-04)
+
+- **Before:** a record showed its three *oldest* evidence ids. For a long-lived record this hid the event that made it
+  current. Example: PR #1928's record was active because of the merge, but only `pr:1928:opened` was visible, so the
+  model answered "open".
+- **Now:** the first evidence id plus the two newest.
+- **Effect:** it fixed that question but turned three hedged guesses into "unknown". Net:
+  - python-sdk config 5: 0.900 → 0.888;
+  - python-sdk 5n: 0.313 → 0.313;
+  - litestar 5n: 0.494 → 0.481.
+- **Final runs:** `results/litestar-pilot-cfg5-v6`, `results/python-sdk-auto-v3`. Details are in `docs/case_studies.md`.

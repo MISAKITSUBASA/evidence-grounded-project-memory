@@ -1,0 +1,49 @@
+{
+  "auto questions": {
+    "litestar/5_reconciled": {
+      "evidence incomplete / gold ambiguous": 0,
+      "extraction missed the fact": 7,
+      "entity not matched": 0,
+      "relation or update rule wrong": 0,
+      "memory correct but retrieval/answer failed": 0
+    },
+    "litestar/3L_rag_lookup": {
+      "evidence incomplete / gold ambiguous": 0,
+      "extraction missed the fact": 0,
+      "entity not matched": 0,
+      "relation or update rule wrong": 0,
+      "memory correct but retrieval/answer failed": 1
+    },
+    "python-sdk/5_reconciled": {
+      "evidence incomplete / gold ambiguous": 0,
+      "extraction missed the fact": 1,
+      "entity not matched": 0,
+      "relation or update rule wrong": 0,
+      "memory correct but retrieval/answer failed": 8
+    },
+    "python-sdk/3L_rag_lookup": {
+      "evidence incomplete / gold ambiguous": 0,
+      "extraction missed the fact": 0,
+      "entity not matched": 0,
+      "relation or update rule wrong": 0,
+      "memory correct but retrieval/answer failed": 7
+    }
+  },
+  "dev case questions": {
+    "python-sdk/5_reconciled": {
+      "evidence incomplete / gold ambiguous": 1,
+      "extraction missed the fact": 0,
+      "entity not matched": 1,
+      "relation or update rule wrong": 2,
+      "memory correct but retrieval/answer failed": 0
+    },
+    "python-sdk/3L_rag_lookup": {
+      "evidence incomplete / gold ambiguous": 1,
+      "extraction missed the fact": 0,
+      "entity not matched": 0,
+      "relation or update rule wrong": 0,
+      "memory correct but retrieval/answer failed": 0
+    }
+  },
+  "note": "Auto questions contain no decision questions; all 24 auto-question failures of configs 5 and 3L (litestar 8, python-sdk 16) are file-existence questions. 'memory correct but retrieval/answer failed' splits into answer (8) and retrieval (8), see the notes column. Dev case questions: 6 questions written for docs/case_studies.md, graded by hand; only failures are listed (config 5: A1, B1, B2, C1; 3L: A1)."
+}

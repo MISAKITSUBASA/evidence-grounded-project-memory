@@ -21,3 +21,4 @@ data/events/
 
 # Legacy (old RLVR/GRPO topic) model outputs, if any are ever produced
 archive/smoke_test/grpo_out/
+data/memory/

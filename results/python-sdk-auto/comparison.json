@@ -105,27 +105,27 @@
         "factual": 0.4615
       },
       "python-sdk": {
-        "overall": 0.9,
-        "abstain": 0.1,
+        "overall": 0.8875,
+        "abstain": 0.1125,
         "attribution": 1.0,
         "status": 1.0,
-        "factual": 0.3333
+        "factual": 0.25
       }
     },
     "5_reconciled_nolookup": {
       "litestar": {
-        "overall": 0.4675,
-        "abstain": 0.5325,
+        "overall": 0.4805,
+        "abstain": 0.5195,
         "attribution": 0.0,
-        "status": 0.8333,
+        "status": 0.8611,
         "factual": 0.4615
       },
       "python-sdk": {
-        "overall": 0.1625,
-        "abstain": 0.7625,
+        "overall": 0.3125,
+        "abstain": 0.65,
         "attribution": 0.0,
-        "status": 0.25,
-        "factual": 0.3333
+        "status": 0.6111,
+        "factual": 0.25
       }
     }
   },
@@ -216,13 +216,13 @@
     },
     "5_reconciled": {
       "litestar": {
-        "citations_raw": 81,
+        "citations_raw": 85,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
       },
       "python-sdk": {
-        "citations_raw": 85,
+        "citations_raw": 86,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
@@ -230,13 +230,13 @@
     },
     "5_reconciled_nolookup": {
       "litestar": {
-        "citations_raw": 53,
+        "citations_raw": 58,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
       },
       "python-sdk": {
-        "citations_raw": 34,
+        "citations_raw": 52,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
@@ -324,7 +324,16 @@
       },
       "total": 0.0332
     },
-    "scope_total_pilot": 10.6366
+    "fix reruns (5/5n answers)": {
+      "by_tag": {
+        "answer:3_rag": 0.0018,
+        "answer:5_reconciled": 0.0569,
+        "answer:5_reconciled_nolookup": 0.0451,
+        "judge": 0.0005
+      },
+      "total": 0.1043
+    },
+    "scope_total_pilot": 10.7409
   },
   "pairs": {
     "structuring loses information? (RAG vs append-only)": {
@@ -348,19 +357,19 @@
     "reconciliation helps? (both without lookup)": {
       "litestar": {
         "4_append_only": 0.4545,
-        "5_reconciled_nolookup": 0.4675,
-        "only 4_append_only correct": 2,
-        "only 5_reconciled_nolookup correct": 3,
-        "both correct": 33,
-        "neither": 39
+        "5_reconciled_nolookup": 0.4805,
+        "only 4_append_only correct": 3,
+        "only 5_reconciled_nolookup correct": 5,
+        "both correct": 32,
+        "neither": 37
       },
       "python-sdk": {
         "4_append_only": 0.325,
-        "5_reconciled_nolookup": 0.1625,
-        "only 4_append_only correct": 17,
-        "only 5_reconciled_nolookup correct": 4,
-        "both correct": 9,
-        "neither": 50
+        "5_reconciled_nolookup": 0.3125,
+        "only 4_append_only correct": 8,
+        "only 5_reconciled_nolookup correct": 7,
+        "both correct": 18,
+        "neither": 47
       }
     },
     "advantage with lookup on both sides? (RAG+lookup vs reconciled)": {
@@ -374,10 +383,10 @@
       },
       "python-sdk": {
         "3L_rag_lookup": 0.9125,
-        "5_reconciled": 0.9,
-        "only 3L_rag_lookup correct": 2,
+        "5_reconciled": 0.8875,
+        "only 3L_rag_lookup correct": 3,
         "only 5_reconciled correct": 1,
-        "both correct": 71,
+        "both correct": 70,
         "neither": 6
       }
     }

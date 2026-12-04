@@ -47,6 +47,13 @@ class Pending:
     agreement: float
 
 
+def shown_ev(r: Record) -> list[str]:
+    """Evidence ids printed for a record: the first (where it came from) and the two newest (why it holds now, e.g.
+    the merge that made a proposal active). Showing only the oldest three hid the merge of long-lived records."""
+    ev = r.evidence
+    return ev if len(ev) <= 3 else [ev[0], *ev[-2:]]
+
+
 class ReconciledMemory:
     name = "5_reconciled"
 
@@ -99,6 +106,7 @@ class ReconciledMemory:
         elif e.kind == "pr_closed":
             for r in self.store.proposed_from_pr(e.source_id):
                 self.store.set_status(r.record_id, "superseded", e.ts, e.seq, reason="pr_closed", valid_to=e.ts)
+                self.store.add_evidence(r.record_id, e.event_id, "", True, r.authority)  # the close is evidence too
                 self.store.audit(e.seq, e.event_id, None, r.record_id, None, None, "CLOSE_PROPOSED", "pr_closed")
                 self.pending.pop(r.record_id, None)
 
@@ -165,33 +173,43 @@ class ReconciledMemory:
             self._new_record(c, e, "flagged", agr, reason)
 
     # ------------------------------------------------------------------ query
+
     def context_for(self, question: str, as_of: str) -> ContextBundle:
         vis = self.store.as_of(as_of)
         latest_sup: dict[tuple[str, str], tuple[Record, str]] = {}
-        items, recs = [], []
+        items, recs, shown = [], [], []  # shown: the event ids printed for each item
         for r, st in vis:
             if st == "superseded":
-                if r.superseded_by is None:  # closed proposal (PR closed unmerged): never was project state
+                if r.superseded_by is None:  # closed proposal (PR closed unmerged): never became project state, but
+                    if r.valid_to is not None and r.valid_to <= as_of:  # the rejection itself is a fact to keep
+                        items.append((f"{r.entity} {r.attribute} {r.value}",
+                                      f"- [events: {', '.join(r.evidence[-3:])}] [REJECTED PROPOSAL: PR #{r.source_pr} "
+                                      f"closed without merging at {r.valid_to}] {r.entity} / {r.attribute} was "
+                                      f"proposed as: {r.value} (proposed {r.valid_from})"))
+                        recs.append(r)
+                        shown.append(r.evidence[-3:])
                     continue
                 latest_sup[(r.entity, r.attribute)] = (r, st)  # keeps the most recent one (ordered by created_seq)
                 continue
             tag = {"active": "", "proposed": "[PROPOSED, not merged] ", "flagged": "[UNRESOLVED CONFLICT] "}.get(st, "")
             items.append((f"{r.entity} {r.attribute} {r.value}",
-                          f"- [events: {', '.join(r.evidence[:3])}] {tag}{r.entity} / {r.attribute}: {r.value} "
+                          f"- [events: {', '.join(shown_ev(r))}] {tag}{r.entity} / {r.attribute}: {r.value} "
                           f"({r.rtype}; since {r.valid_from})"))
             recs.append(r)
+            shown.append(shown_ev(r))
         for (ent, att), (r, _) in latest_sup.items():
             if r.valid_to is not None and r.valid_to > as_of:
                 continue
             items.append((f"{r.entity} {r.attribute} {r.value}",
-                          f"- [events: {', '.join(r.evidence[:3])}] [SUPERSEDED at {r.valid_to}] {r.entity} / "
+                          f"- [events: {', '.join(shown_ev(r))}] [SUPERSEDED at {r.valid_to}] {r.entity} / "
                           f"{r.attribute} was: {r.value} (valid {r.valid_from} to {r.valid_to})"))
             recs.append(r)
+            shown.append(shown_ev(r))
         idx = rank(question, items, self.budget, self.embed_fn)
         text = "\n".join(items[i][1] for i in idx)
         if text:
             text = f"{RECORDS_HEADER}\n{text}"
-        ids = list(dict.fromkeys(eid for i in idx for eid in recs[i].evidence[:3]))
+        ids = list(dict.fromkeys(eid for i in idx for eid in shown[i]))
         if self.lookup is not None:  # guardrail (i): facts from the event stream, never from extracted records
             facts, fact_ids = self.lookup.render(question, as_of)
             if facts:
