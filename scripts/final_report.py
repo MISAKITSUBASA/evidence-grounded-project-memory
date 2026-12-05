@@ -45,7 +45,7 @@ def discover(spec: list[str]) -> dict[str, list[Path]]:
             runs[repo].append(Path(d))
     else:
         for d in sorted(Path("results").glob("final-*-s*")):
-            m = re.match(r"final-(.+)-s(\d+)$", d.name)
+            m = re.match(r"final-(.+?)(?:-cfg\w+)?-s(\d+)$", d.name)  # final-<repo>[-cfg1]-s<seed>
             if m and d.is_dir():
                 runs[m.group(1)].append(d)
     return runs

@@ -5,7 +5,8 @@
     PYTHONPATH=scripts python scripts/final_eval.py --stop-at 18           # run (seeds in parallel processes)
     PYTHONPATH=scripts python scripts/final_eval.py --scoring-sheet        # blinded human-scoring sheet from seed 0
 
-Run ids: results/final-<repo>-s<seed>/. Question files per repo (whichever exist): the auto questions, the
+Run ids: results/final-<repo>-s<seed>/ for every configuration but 1, then results/final-<repo>-cfg1-s<seed>/ for
+config 1 (full context, the slowest and most expensive), which runs last so the other tables are ready first. Question files per repo (whichever exist): the auto questions, the
 hand-written <repo>.jsonl (label_source manual) and the verified AI-drafted <repo>_ai.jsonl
 (ai_drafted_human_verified). Memory building is identical across seeds (cache hits); only answers are new.
 Then scripts/final_report.py writes results/final/.
@@ -86,7 +87,10 @@ def main(argv=None) -> int:
             if not qf:
                 print(f"{repo}: no manual or verified AI-drafted questions yet")
                 continue
-            cmd = [sys.executable, "scripts/human_scoring_sheet.py", "--results", f"results/final-{repo}-s0",
+            cmd = [sys.executable, "scripts/human_scoring_sheet.py", "--results", f"results/final-{repo}-s0"]
+            if Path(f"results/final-{repo}-cfg1-s0").exists():
+                cmd += ["--results", f"results/final-{repo}-cfg1-s0"]
+            cmd += [
                    "--out", f"data/pilot/{repo}/human_scoring.csv", "--checkers", "QT,MZ", "--all-sources", "--sample", "100"]
             for f in qf:
                 cmd += ["--questions", f]
@@ -97,22 +101,30 @@ def main(argv=None) -> int:
     print(f"estimate ${est:.2f}; running total ${spent:.2f}; after ${spent + est:.2f} (stop line ${a.stop_at:.2f})")
     if a.dry_run:
         return 0
-    procs = []
-    for repo in a.repos.split(","):
-        files = question_files(repo)
-        for seed in seeds:
-            cmd = [sys.executable, "scripts/run_eval.py", "--repo", repo, "--window", REPOS[repo]["window"],
-                   "--configs", a.configs, "--run-id", f"final-{repo}-s{seed}", "--seed", str(seed),
-                   "--workers", str(a.workers), "--stop-at", str(a.stop_at)]
-            if REPOS[repo]["window"] != "pilot":
-                cmd.append("--allow-large")
-            for f in files:
-                cmd += ["--questions", f]
-            log = Path(f"results/final-{repo}-s{seed}.log")
-            log.parent.mkdir(exist_ok=True)
-            procs.append((repo, seed, subprocess.Popen(cmd, stdout=log.open("w"), stderr=subprocess.STDOUT)))
-    bad = [(r, s) for r, s, p in procs if p.wait() != 0]
-    print("failed: " + ", ".join(f"{r} s{s}" for r, s in bad) if bad else "all runs finished")
+    configs = a.configs.split(",")
+    phases = [[c for c in configs if c != "1"], ["1"] if "1" in configs else []]
+    bad = []
+    for phase in phases:
+        if not phase:
+            continue
+        procs = []
+        for repo in a.repos.split(","):
+            files = question_files(repo)
+            for seed in seeds:
+                rid = f"final-{repo}-cfg1-s{seed}" if phase == ["1"] else f"final-{repo}-s{seed}"
+                cmd = [sys.executable, "scripts/run_eval.py", "--repo", repo, "--window", REPOS[repo]["window"],
+                       "--configs", ",".join(phase), "--run-id", rid, "--seed", str(seed),
+                       "--workers", str(a.workers), "--stop-at", str(a.stop_at)]
+                if REPOS[repo]["window"] != "pilot":
+                    cmd.append("--allow-large")
+                for f in files:
+                    cmd += ["--questions", f]
+                log = Path(f"results/{rid}.log")
+                log.parent.mkdir(exist_ok=True)
+                procs.append((rid, subprocess.Popen(cmd, stdout=log.open("w"), stderr=subprocess.STDOUT)))
+        bad += [rid for rid, p in procs if p.wait() != 0]
+        print(f"phase {','.join(phase)} done" + (f"; failed: {', '.join(bad)}" if bad else ""))
+    print("failed: " + ", ".join(bad) if bad else "all runs finished")
     return 1 if bad else 0
 
 
