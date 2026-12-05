@@ -32,6 +32,8 @@ def run_config(system, events: list[Event], questions: list[Question], client: L
         by_seq[q.checkpoint_seq if q.checkpoint_seq is not None else last_seq].append(q)
     ts_of = {e.event_id: e.ts for e in events}
     rows = []
+    start_id = client.db.execute("SELECT COALESCE(MAX(id), 0) FROM usage").fetchone()[0]
+    system.cumulative_tokens = []  # H3: tokens spent up to each checkpoint (update = memory upkeep, query = answers)
     for e in events:
         system.ingest(e)
         for q in by_seq.get(e.seq, []):
@@ -54,7 +56,21 @@ def run_config(system, events: list[Event], questions: list[Question], client: L
                 "answer_cost_usd": r.cost_usd, "context_build_cost_usd": ctx.llm_cost_usd,
             })
             log(f"  {system.name} {q.qid} {label:9s} ({method})")
+        if e.seq in by_seq:
+            system.cumulative_tokens.append(cumulative_usage(client, start_id, e.seq, e.ts, len(by_seq[e.seq])))
     return rows
+
+
+def cumulative_usage(client: LLMClient, start_id: int, seq: int, ts: str, n_questions: int) -> dict:
+    """Token totals of this process's run since the configuration started (cache hits included: what the configuration
+    would cost on its own). ``answer:*`` tags are queries; ``judge`` (grading) is not the system's cost; every other tag is memory upkeep."""
+    out = {"seq": seq, "as_of": ts, "questions_at_checkpoint": n_questions}
+    for kind, cond in (("update", "tag NOT LIKE 'answer:%' AND tag NOT LIKE 'judge%'"), ("query", "tag LIKE 'answer:%'")):
+        it, ot, n = client.db.execute(
+            f"SELECT COALESCE(SUM(input_tokens),0), COALESCE(SUM(output_tokens),0), COUNT(*) FROM usage "
+            f"WHERE id > ? AND run_id = ? AND {cond}", (start_id, client.run_id)).fetchone()
+        out[f"{kind}_input_tokens"], out[f"{kind}_output_tokens"], out[f"{kind}_calls"] = it, ot, n
+    return out
 
 
 def git_sha() -> str:
@@ -94,6 +110,7 @@ def run(
                                         max(sum(len(r["cited_ok"]) for r in rows), 1), 4))
         s.update(citation_stats(rows))
         s["answer_cost_usd"] = round(sum(r["answer_cost_usd"] for r in rows), 6)
+        s["cumulative_tokens_by_checkpoint"] = getattr(system, "cumulative_tokens", [])
         if getattr(system, "cap_stats", None) is not None:
             s["relate_candidate_cap"] = {"cap": system.candidate_cap, **system.cap_stats}
         stream = getattr(system, "stream", None)
@@ -108,7 +125,7 @@ def run(
                   "output_tokens": ot}
             for tag, n, b, t, it, ot in client.db.execute(
                 "SELECT tag, COUNT(*), SUM(cost_usd*(1-cached)), SUM(cost_usd), SUM(input_tokens), SUM(output_tokens) "
-                "FROM usage WHERE id > ? GROUP BY tag", (first_usage_id,))
+                "FROM usage WHERE id > ? AND run_id = ? GROUP BY tag", (first_usage_id, client.run_id))
         }
         summary[name] = s
         log(f"{name}: accuracy={s['accuracy']} stale={s['stale_rate_on_changed']} n={s['n']}")
