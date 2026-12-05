@@ -1,7 +1,7 @@
 # Project-wide defaults. See PROJECT_GUIDE.md §2 (D3, D4, D6) and §6.1.
 llm:
   model: claude-haiku-5-5        # D3 (decided 2026-11-11): one small model shared by all configurations; replaceable
-  budget_usd: 15.0               # D4: pilot cap 10 (2026-11-11), raised to 15 for the second repo (2026-12-01); enforced by src/pmem/llm.py
+  budget_usd: 40.0               # D4: pilot cap 10 (2026-11-11), 15 for the second repo (2026-12-01), 40 = available API balance, no lower stop line (2026-12-04); enforced by src/pmem/llm.py
   budget_scope: pilot            # spend is summed per scope; start a new scope for the main run
   effort: low                    # Haiku 5.5 defaults to medium; low keeps extraction/answers cheap
   cache_path: data/cache/llm.sqlite
