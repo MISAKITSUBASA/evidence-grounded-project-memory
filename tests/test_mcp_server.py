@@ -75,3 +75,32 @@ def test_memory_db_opened_read_only(tmp_path, monkeypatch):
         raise AssertionError("write succeeded")
     except sqlite3.OperationalError:
         pass
+
+
+def test_history_skips_unrelated_claims_about_other_entities(tmp_path, monkeypatch):
+    b = build(tmp_path, monkeypatch)
+    rid = json.loads(mcp_server.get_history("db"))["records"][0]["record_id"]
+    with sqlite3.connect(tmp_path / "data/memory/t.sqlite") as w:  # a claim about another entity compared with db's record
+        w.execute("INSERT INTO audit_log (seq, event_id, claim_json, candidate_id, relation, decision, reason) "
+                  "VALUES (99, 'pr:1:merged', ?, ?, 'unrelated', 'ADD_NEW', 'unrelated')",
+                  (json.dumps({"entity": "cache", "value": "redis"}), rid))
+    h = json.loads(mcp_server.get_history("db"))
+    assert not any(d["claim_value"] == "redis" for d in h["decisions"])
+    assert any(d["decision"] == "PROMOTE" for d in h["decisions"])
+    del b
+
+
+def test_as_of_accepts_dates_and_offsets(tmp_path, monkeypatch):
+    assert mcp_server.norm_ts("2026-02-01") == "2026-02-01T00:00:00Z"
+    assert mcp_server.norm_ts("2026-02-01T10:00") == "2026-02-01T10:00:00Z"
+    assert mcp_server.norm_ts("2026-02-01T10:00:00.5+05:00") == "2026-02-01T05:00:00Z"
+    build(tmp_path, monkeypatch)
+    feb = json.loads(mcp_server.get_project_state("db choice", "2026-02-15"))
+    assert feb["as_of"] == "2026-02-15T00:00:00Z" and [r["value"] for r in feb["active"]] == ["sqlite"]
+    miss = json.loads(mcp_server.get_history("database choice"))
+    assert miss["found"] is False and miss["closest_entity_keys"][0]["entity"] == "db"
+
+
+def test_reason_legend_splits_combined_reasons():
+    assert set(mcp_server.legend(["lower_authority,low_confidence", "consistent", None, "sibling_of:r1"])) == {
+        "lower_authority", "low_confidence", "consistent"}

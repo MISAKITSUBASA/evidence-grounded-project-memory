@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sqlite3
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
@@ -33,6 +34,27 @@ from pmem.memory.store import MemoryStore
 ROOT = Path(os.environ.get("PMEM_ROOT", Path(__file__).resolve().parents[2]))
 REPO_ID = os.environ.get("PMEM_REPO", "python-sdk")
 MAX_ITEMS = 25
+# what the decision / status reasons in the audit log mean (src/pmem/memory/rules.py, pipeline.py)
+REASONS = {
+    "all_conditions_met": "SUPERSEDE: the new claim is later, from equal or higher authority, merged, and the relation "
+                          "labels agreed",
+    "consistent": "the claim agrees with the record; its event was added as evidence",
+    "unrelated": "the claim is about something else; it became a record of its own",
+    "same_source": "the PR merge and its own squash commit are one source: added as evidence, not a conflict",
+    "other_pr_proposal": "a merge from a different PR may not replace another PR's open proposal; the new claim became "
+                         "its own record and the proposal stayed proposed",
+    "not_merged": "the claim comes from an unmerged PR, open issue or comment: kept as a proposal, not current state",
+    "pr_merged": "the proposing PR was merged: the proposal became current state",
+    "pr_closed": "the proposing PR was closed without merging: the proposal was rejected",
+    "lower_authority": "FLAG: the contradicting source has lower authority than the record",
+    "low_confidence": "FLAG: the relation labels did not agree enough",
+    "not_later": "FLAG: the contradicting claim is not later than the record",
+}
+
+
+def legend(reasons) -> dict:
+    parts = {x for r in reasons if r for x in r.split(",")}
+    return {x: REASONS[x] for x in sorted(parts) if x in REASONS}
 
 mcp = MCPServer(
     name="project-memory",
@@ -69,7 +91,7 @@ class Backend:
         return self._ts[event_id]
 
     def as_of(self, as_of: str | None) -> str:
-        return min(as_of or self.end_ts, self.end_ts)
+        return min(norm_ts(as_of) or self.end_ts, self.end_ts)
 
     def evidence(self, rec, as_of: str) -> list[str]:
         return [e for e in rec.evidence if (self.ts_of(e) or "9") <= as_of]
@@ -89,6 +111,20 @@ class Backend:
         if status == "flagged":
             d["note"] = f"unresolved conflict: {rec.status_reason}"
         return d
+
+
+def norm_ts(ts: str | None) -> str | None:
+    """Any ISO 8601 date or time ('2026-02-01', '2026-02-01T10:00', '...+05:00') -> UTC 'YYYY-MM-DDTHH:MM:SSZ', so string
+    comparison with event times works. A bare date means the start of that day (UTC); no offset means UTC."""
+    if not ts:
+        return None
+    try:
+        d = datetime.fromisoformat(ts.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return ts
+    if d.tzinfo is not None:
+        d = d.astimezone(timezone.utc)
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @lru_cache(maxsize=1)
@@ -123,17 +159,22 @@ def get_project_state(topic: str, as_of: str | None = None) -> str:
 
 @mcp.tool()
 def get_history(entity: str, as_of: str | None = None) -> str:
-    """Every record of an entity key (e.g. 'mcpserver.module_location') in time order, including superseded and rejected
-    ones, with the reconciliation decisions that changed it and the evidence for each change. If the key is not exact,
-    the closest keys are listed instead."""
+    """Every record of an entity key in time order, including superseded and rejected ones, with the reconciliation
+    decisions that changed it and the evidence for each change. Take `entity` from the `entity` field of a record that
+    get_project_state returned (keys are not guessable). If the key does not exist as of `as_of`, the closest existing
+    keys (with a sample value) are listed instead; retry with one of them."""
     b = backend()
     t = b.as_of(as_of)
     vis = [(r, s) for r, s in b.mem.as_of(t) if r.entity == entity]
     if not vis:
-        keys = b.mem.entity_keys()
-        words = set(re.findall(r"[a-z0-9]+", entity.lower()))
-        close = sorted(keys, key=lambda k: -len(words & set(re.findall(r"[a-z0-9]+", k.lower()))))[:15]
-        return json.dumps({"entity": entity, "found": False, "closest_entity_keys": close}, indent=1)
+        seen = {}
+        for r, _ in b.mem.as_of(t):  # keys that exist as of t, one sample value each
+            seen.setdefault(r.entity, r.value)
+        keys = list(seen)
+        items = [(f"{k.replace('.', ' ').replace('_', ' ')} {seen[k]}", k) for k in keys]
+        close = [keys[i] for i in rank(entity.replace(".", " ").replace("_", " "), items, 10**9, _embed_fn())[:12]]
+        return json.dumps({"entity": entity, "as_of": t, "found": False,
+                           "closest_entity_keys": [{"entity": k, "sample_value": seen[k]} for k in close]}, indent=1)
     rids = {r.record_id for r, _ in vis}
     decisions = []
     for row in b.mem.db.execute("SELECT * FROM audit_log ORDER BY rowid"):
@@ -141,12 +182,14 @@ def get_history(entity: str, as_of: str | None = None) -> str:
         if ts is None or ts > t or row["decision"] in ("REJECT",):
             continue
         claim = json.loads(row["claim_json"]) if row["claim_json"] else None
+        if row["relation"] == "unrelated" and not (claim and claim.get("entity") == entity):
+            continue  # a claim about another entity that was only compared with this one's records
         if row["candidate_id"] in rids or (claim and claim.get("entity") == entity):
             decisions.append({"event_id": row["event_id"], "ts": ts, "decision": row["decision"],
                               "reason": row["reason"], "relation": row["relation"], "against_record": row["candidate_id"],
                               "claim_value": claim.get("value") if claim else None})
     return json.dumps({"entity": entity, "as_of": t, "records": [b.view(r, s, t) for r, s in vis],
-                       "decisions": decisions[-30:]}, indent=1)
+                       "decisions": decisions[-30:], "reasons": legend(d["reason"] for d in decisions[-30:])}, indent=1)
 
 
 @mcp.tool()
@@ -193,7 +236,8 @@ def list_conflicts(as_of: str | None = None) -> str:
     b = backend()
     t = b.as_of(as_of)
     out = [b.view(r, s, t) for r, s in b.mem.as_of(t) if s == "flagged"]
-    return json.dumps({"as_of": t, "n": len(out), "conflicts": out[-40:]}, indent=1)
+    reasons = [x for r, s in b.mem.as_of(t) if s == "flagged" for x in (r.status_reason or "").split(",")]
+    return json.dumps({"as_of": t, "n": len(out), "conflicts": out[-40:], "reasons": legend(reasons)}, indent=1)
 
 
 def _url(repo: str, e) -> str | None:

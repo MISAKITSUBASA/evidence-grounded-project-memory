@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "project-memory": {
+      "type": "stdio",
+      "command": ".venv/bin/python",
+      "args": ["-m", "pmem.mcp_server"],
+      "env": {
+        "PMEM_REPO": "python-sdk",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "TOKENIZERS_PARALLELISM": "false"
+      }
+    }
+  }
+}

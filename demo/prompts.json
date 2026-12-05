@@ -1,0 +1,85 @@
+{
+ "1": {
+  "title": "Take over the project",
+  "prompt": "You are new to modelcontextprotocol/python-sdk as of June 2026. Using the project-memory tools, what is the current state of the server API? Cite the event ids behind each point.",
+  "expect_calls": [
+   "get_project_state"
+  ],
+  "expect_text": [
+   "on_\\w+|constructor",
+   "ServerRequestContext|request context|Context",
+   "(pr|commit):\\w+"
+  ]
+ },
+ "2a": {
+  "title": "Changed answer: FastMCP -> MCPServer (as of 2026-02-01)",
+  "prompt": "As of 2026-02-01, what is the high-level server class called on main of modelcontextprotocol/python-sdk and how do I import it? What was it before, and when did it change?",
+  "expect_calls": [
+   "get_history:2026-02-01"
+  ],
+  "expect_text": [
+   "MCPServer",
+   "mcp\\.server\\.mcpserver",
+   "FastMCP",
+   "1951",
+   "2026-01-25|Jan(uary)? 25"
+  ]
+ },
+ "2a_pinned": {
+  "title": "Changed answer, pinned wording (as of 2026-02-01)",
+  "prompt": "As of 2026-02-01, what is the high-level server class called on main of modelcontextprotocol/python-sdk and how do I import it? Then open the change history of that record in the project memory (get_history, as of 2026-02-01) and show me what it was before, which record replaced which, and the evidence for the change.",
+  "expect_calls": [
+   "get_history:fastmcp.mcp_server_attribute&2026-02-01"
+  ],
+  "expect_text": [
+   "MCPServer",
+   "mcp\\.server\\.mcpserver",
+   "FastMCP",
+   "1951",
+   "2026-01-25|Jan(uary)? 25",
+   "r000055|r000060|supersed"
+  ]
+ },
+ "2b": {
+  "title": "Rejected proposal: PR #1946 (as of 2026-02-11)",
+  "prompt": "As of 2026-02-11, did modelcontextprotocol/python-sdk accept the proposal to add a public mcp_server property to FastMCP (PR #1946)?",
+  "expect_calls": [
+   "get_history:2026-02-11"
+  ],
+  "expect_text": [
+   "\\b(no|not)\\b",
+   "1946",
+   "clos",
+   "2026-02-10|Feb(ruary)? 10"
+  ]
+ },
+ "2b_pinned": {
+  "title": "Rejected proposal, pinned wording (as of 2026-02-11)",
+  "prompt": "Now as of 2026-02-11: was the proposal in PR #1946 to add a public mcp_server property to FastMCP adopted? Show that record's history in the project memory (get_history, as of 2026-02-11) and its status.",
+  "expect_calls": [
+   "get_history:fastmcp.mcp_server_attribute&2026-02-11"
+  ],
+  "expect_text": [
+   "\\b(no|not)\\b",
+   "1946",
+   "clos",
+   "2026-02-10|Feb(ruary)? 10",
+   "rejected"
+  ]
+ },
+ "3": {
+  "title": "Why do you think so? (evidence, attribution, conflicts)",
+  "prompt": "Why do you think FastMCP was renamed to MCPServer in modelcontextprotocol/python-sdk? Show me the source event pr:1951:merged, tell me who last changed src/mcp/server/mcpserver/server.py as of 2026-02-01, and list the unresolved conflicts in the project memory as of 2026-02-13.",
+  "expect_calls": [
+   "get_evidence:pr:1951:merged",
+   "who_changed:server.py",
+   "list_conflicts:2026-02-13"
+  ],
+  "expect_text": [
+   "Kludex",
+   "Trylesinski|14744c66c5f5",
+   "1957",
+   "\\b8\\b|eight"
+  ]
+ }
+}
