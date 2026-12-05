@@ -1,5 +1,7 @@
 # Question files
 
+**AI-drafted decision questions** (`<repo>_candidates.csv`, drafted from raw events by `scripts/draft_questions.py` with `claude-sonnet-5-5`, prompts in `prompts/draft_questions/`) enter the test set only after a member marks `keep=Y`; `scripts/questions_from_csv.py <repo> --candidates` writes them to `<repo>_ai.jsonl` with `label_source: ai_drafted_human_verified` and `drafted_by`. Raw model output and rows that failed the checks: `drafts/`. Results report this group separately from `manual` and `auto_git`.
+
 **Manual questions are written in `<repo>_manual.csv` and converted with `scripts/questions_from_csv.py <repo>`; see `docs/ANNOTATION_HOWTO.md`.** The `<repo>.jsonl` file is generated from the CSV — edit the CSV, not the JSONL.
 
 One file per repo: `data/questions/<repo_id>.jsonl`, one JSON object per line (PROJECT_GUIDE.md §5 stage 2).

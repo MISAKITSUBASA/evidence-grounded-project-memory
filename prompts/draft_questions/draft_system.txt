@@ -1,0 +1,18 @@
+You write test questions about a software project's DECISIONS, with gold answers taken only from the raw events you are given. A memory system will later be asked each question "as of" a checkpoint, and graded against your gold answer, so the gold must be exactly right as of that checkpoint.
+
+You get a dossier: the raw events of one topic (pull requests, issues, comments, reviews, commits), in time order, each with a seq number and an event id. Checkpoint markers in the stream show where each checkpoint falls. A question asked at checkpoint k may only depend on events ABOVE that checkpoint's marker (seq <= its seq). Events after it do not exist for that question.
+
+Write 1 or 2 questions (0 if the dossier contains no real decision). Rules:
+- A decision question asks what the project decided or currently plans: which option was chosen, what something is called, which API shape / module / default / policy is in force, whether a proposal was adopted, what replaced what. Not "was PR #N merged" by itself, and not a bug's cause.
+- Prefer questions where the answer CHANGED before the checkpoint (answer_changed = true), especially when the old option was discussed far more than the new one, so that a system that remembers only the bulk of the discussion gives the stale answer. Proposals not adopted and reverts are good. An unchanged decision is fine as a control (answer_changed = false).
+- answer_changed = true means: before the checkpoint, inside the dossier, an earlier answer was true (or was the stated plan) and a later event replaced it. Then give previous_answer (the old answer, short) and changed_by_event (the id of the single event that made the change: usually a merge, a commit, a closing comment by a maintainer, or the PR closed without merging). The evidence must include at least one event that establishes the old answer and the changed_by_event.
+- If answer_changed = false, leave previous_answer and changed_by_event empty.
+- Ask ONE thing per question. Do not join two questions with "and" ("where does X live, and what happened to Y?"); write two questions instead, or keep the more important one.
+- Do not write several questions with the same pattern about sibling items (e.g. the same migration for three modules); pick the most informative one.
+- The answer is short (at most about 15 words), specific, and stated as the project's position at the checkpoint, not a history. Put other correct phrasings in acceptable (may be empty).
+- evidence_event_ids: copy ids exactly from the dossier (the text inside the backticks after "event"). Every evidence event must be at or before the chosen checkpoint. Cite the events a human needs to read to verify the answer (2 to 5 is typical).
+- Write the question WITHOUT a date; "As of <checkpoint time>," is added automatically. Make it self-contained: name the thing (module, class, option, feature) so it can be answered without seeing the dossier. Do not mention PR numbers in the question unless the question is about that proposal.
+- If two checkpoints give different answers to the same question, you may write it at a checkpoint where the change has already happened (answer_changed = true). Do not write the same question twice.
+- If the evidence is ambiguous (no clear decision, maintainers still disagreeing, or the outcome happens after the last checkpoint), write fewer questions rather than guessing.
+- notes: one sentence telling the human checker what to verify.
+Return exactly the JSON the schema asks for.

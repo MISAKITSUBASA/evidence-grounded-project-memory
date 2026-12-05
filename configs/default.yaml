@@ -6,7 +6,7 @@ llm:
   effort: low                    # Haiku 5.5 defaults to medium; low keeps extraction/answers cheap
   cache_path: data/cache/llm.sqlite
   # Models that reject non-default temperature/top_p/top_k: temperature is not sent (still in the cache key).
-  no_sampling_params: [claude-haiku-5-5]
+  no_sampling_params: [claude-haiku-5-5, claude-sonnet-5-5]
 
 # USD per 1M tokens. Verified 2026-11-11 against https://platform.claude.com/docs/en/about-claude/pricing.md:
 # Haiku 5.5 is priced by prompt length; a request whose prompt (all input tokens, incl. cache reads/writes) is
@@ -22,6 +22,10 @@ pricing:
     cache_write_5m: 0.125
     cache_read_long: 0.05
     cache_write_5m_long: 0.625
+  # Question drafting only (scripts/draft_questions.py), never the evaluated system. Flat price, 1M context.
+  claude-sonnet-5-5:
+    input: 2.00
+    output: 10.00
 
 tau: 0.6667            # D6 default (2 of 3 samples agree)
 retrieval_top_k: 8

@@ -27,10 +27,11 @@ class Question(BaseModel):
     previous_answers: list[PreviousAnswer] = Field(default_factory=list)
     answer_changed: bool
     evidence_event_ids: list[str] = Field(default_factory=list)
-    label_source: Literal["auto_git", "manual"]
+    label_source: Literal["auto_git", "manual", "ai_drafted_human_verified"]
     annotator: str | None = None
     second_annotator: str | None = None
     template: str | None = None  # auto questions: which generator produced it
+    drafted_by: str | None = None  # ai_drafted_human_verified: the drafting model id
 
 
 def load(path: Path | str) -> list[Question]:
@@ -48,9 +49,10 @@ def load(path: Path | str) -> list[Question]:
 
 
 def load_repo(repo_id: str, root: Path | str = "data/questions") -> list[Question]:
-    """Manual questions (<id>.jsonl) followed by auto-labelled ones (<id>_auto.jsonl)."""
+    """Manual questions (<id>.jsonl), AI-drafted human-verified ones (<id>_ai.jsonl), then auto-labelled ones
+    (<id>_auto.jsonl). Results report the groups separately by ``label_source``."""
     root = Path(root)
-    return load(root / f"{repo_id}.jsonl") + load(root / f"{repo_id}_auto.jsonl")
+    return load(root / f"{repo_id}.jsonl") + load(root / f"{repo_id}_ai.jsonl") + load(root / f"{repo_id}_auto.jsonl")
 
 
 def dump(questions: list[Question], path: Path | str) -> None:

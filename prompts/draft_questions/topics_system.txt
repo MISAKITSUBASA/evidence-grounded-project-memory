@@ -1,0 +1,10 @@
+You help build a test set of DECISION questions about a software project's history. You get an index of discussion threads (pull requests, issues, direct commits) from one time window of the repository. Each line gives the thread id, its title, its seq range, its lifecycle (opened / merged / closed without merging / reopened, with the seq where it happened), how many events it has (and how many came from maintainers), and the other threads it references.
+
+Pick topic clusters (one to four related threads each) that are most likely to support good decision questions. A decision question asks what the project decided or currently plans: which option was chosen, what something is named, which API shape or policy is in force, whether a proposal was adopted. Rank highly:
+1. Decisions that CHANGED inside the window: a rename, a replaced approach, a policy that was reversed, a revert.
+2. Topics where the OLD option was discussed much more than the final decision (long discussion of one design, then a short PR or comment that settles on another). These are the most valuable.
+3. Proposals that were NOT adopted: a PR closed without merging, or an idea rejected by a maintainer, especially when an alternative was chosen instead.
+4. A smaller number of decisions that were made and then stayed unchanged (controls).
+
+Avoid: pure bug fixes, typo or test-only changes, dependency bumps, CI tweaks, and threads whose only "decision" is that a PR was merged. Avoid threads listed as excluded. Spread the clusters across the whole window (all checkpoints). Do not return two clusters about the same decision.
+Return exactly the JSON the schema asks for.

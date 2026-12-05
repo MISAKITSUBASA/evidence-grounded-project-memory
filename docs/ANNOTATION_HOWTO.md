@@ -5,6 +5,7 @@
 | 截止 | 任务 | 一节 |
 |---|---|---|
 | **12/6（周日）** | 手写题：两个 repo 各 20 道，每人每个 repo 写 10 道 | 1 |
+| **12/6（周日）** | AI 起草的决策题：逐行核对，留下的标 `keep=Y` | 1.6 |
 | 12/6（周日） | 交叉复核：每人复核对方 3 道题，每个 repo 各一次 | 2 |
 | 12/7（周一） | 三张核对表 | 3 |
 | 12/9（周三） | 100 条回答的人工评分（评分表到时生成） | 4 |
@@ -108,6 +109,49 @@ git pull
 
 ```bash
 git add data/questions/*_manual.csv && git commit -m "Questions: <repo> <your initials>" && git push
+```
+
+### 1.6 核对 AI 起草的决策题
+
+为了把决策题凑到 proposal 承诺的 50–80 道，另一个模型（`claude-sonnet-5-5`，不是系统用的 Haiku）只读原始事件，起草了一批候选决策题。**只有你核对过、标了 `keep=Y` 的行才进测试集。** 这些题在结果里单独统计（`label_source = ai_drafted_human_verified`），不和手写题混在一起。
+
+| repo | 核对这张表 |
+|---|---|
+| litestar | `data/questions/litestar_candidates.csv` |
+| python-sdk | `data/questions/python-sdk_candidates.csv` |
+
+列和手写表一样，另外多四列：`drafted_by`（起草模型）、`keep`（你填 Y/N）、`checker`（谁核对这一行）、`fix_notes`（你改了什么、为什么）。**奇数行归 Qian（QT），偶数行归 Miaomiao（MZ）**，看 `checker` 列。脚本已经检查过格式：事件编号都存在，证据都在时间点之前，"答案变过"的题都有旧答案和改变它的事件。所以你只需要核对内容对不对。
+
+写自己的手写题时，**避开候选表里已经出现的话题**（`notes` 列写了涉及的 PR 和 issue），不然两组题会重复。
+
+**每行目标 4–6 分钟，最多 10 分钟。** 超过 10 分钟还判断不了，就填 `keep=N`，并在 `fix_notes` 写"证据不清"。
+
+每一行的步骤：
+
+1. **读问题和时间点。** 时间点是 `checkpoint_no`，对应的时间写在问题开头和 `events.md` 顶部。
+2. **读 `evidence_event_ids` 里的每个事件。** 在 `events.md` 里搜事件编号，或者打开 GitHub 链接。`notes` 里写了起草模型认为要核对的地方，以及话题涉及的 PR 和 issue。
+3. **判断答案在这个时间点是否正确。**
+   - 只能用这个时间点**之前**的事件；之后发生的事一概不算。
+   - 必要时扫一眼同一个 PR 或 issue 里的其他评论，确认在时间点之前没有再改过。
+4. **"答案变过"的题（`answer_changed=Y`）另外核对两点：**
+   - `previous_answer` 在改变之前确实是当时的答案或计划；
+   - `changed_by_event` 确实是改变它的那个事件。
+5. **决定：**
+   - **全对：** 填 `keep=Y`。
+   - **小问题，能改：** 例如答案多写了半句、措辞不准、漏了等价说法，就直接改 `answer`、`acceptable` 或问题，填 `keep=Y`，并在 `fix_notes` 写清改了什么。
+   - **不对或问不清：** 例如答案错了、问题有两种理解、在时间点还没定下来，或者问题其实是两道题，就填 `keep=N`，并在 `fix_notes` 写一句原因。
+6. **计时：** 在 `minutes` 填这一行花了几分钟，报告要用。
+
+改完以后运行检查，只看 `keep=Y` 的行：
+
+```bash
+.venv/bin/python scripts/questions_from_csv.py python-sdk --candidates --check
+```
+
+没有错误后，去掉 `--check` 再跑一次，它会生成 `data/questions/<repo>_ai.jsonl` 和 `data/pilot/<repo>/verification_timing.csv`。提交时只提交 CSV：
+
+```bash
+git add data/questions/*_candidates.csv && git commit -m "Verify AI-drafted questions: <repo> <your initials>"
 ```
 
 ---
