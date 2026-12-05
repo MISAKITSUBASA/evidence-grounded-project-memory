@@ -56,6 +56,9 @@ def score(events: list[SynthEvent], audit_rows: list[dict], active_values: list[
         "missed_supersede_rate": round(missed / should, 4) if should else None,
         "final_state_accuracy": round(ok / len(final), 4) if final else None,
         "final_state_entities": len(final),
+        # raw counts, so rates can be pooled over projects
+        "counts": {"conf_tp": tp, "conf_fp": fp, "conf_fn": fn, "sup_total": sup_total, "sup_wrong": sup_wrong,
+                   "should_supersede": should, "missed_supersede": missed, "final_ok": ok, "final_n": len(final)},
     }
 
 

@@ -105,11 +105,11 @@
         "factual": 0.4615
       },
       "python-sdk": {
-        "overall": 0.8875,
-        "abstain": 0.1125,
+        "overall": 0.9125,
+        "abstain": 0.0875,
         "attribution": 1.0,
         "status": 1.0,
-        "factual": 0.25
+        "factual": 0.4167
       }
     },
     "5_reconciled_nolookup": {
@@ -121,10 +121,26 @@
         "factual": 0.4615
       },
       "python-sdk": {
-        "overall": 0.3125,
-        "abstain": 0.65,
+        "overall": 0.35,
+        "abstain": 0.6125,
         "attribution": 0.0,
-        "status": 0.6111,
+        "status": 0.6389,
+        "factual": 0.4167
+      }
+    },
+    "5R_reconciled_rag": {
+      "litestar": {
+        "overall": 0.987,
+        "abstain": 0.013,
+        "attribution": 1.0,
+        "status": 1.0,
+        "factual": 0.9231
+      },
+      "python-sdk": {
+        "overall": 0.8875,
+        "abstain": 0.1,
+        "attribution": 1.0,
+        "status": 1.0,
         "factual": 0.25
       }
     }
@@ -216,13 +232,13 @@
     },
     "5_reconciled": {
       "litestar": {
-        "citations_raw": 85,
+        "citations_raw": 81,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
       },
       "python-sdk": {
-        "citations_raw": 86,
+        "citations_raw": 90,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
@@ -236,7 +252,21 @@
         "rows_citations_invalid": 0
       },
       "python-sdk": {
-        "citations_raw": 52,
+        "citations_raw": 58,
+        "invalid_citation_rate_raw": 0.0,
+        "citation_dropped_rate": 0.0,
+        "rows_citations_invalid": 0
+      }
+    },
+    "5R_reconciled_rag": {
+      "litestar": {
+        "citations_raw": 93,
+        "invalid_citation_rate_raw": 0.0,
+        "citation_dropped_rate": 0.0,
+        "rows_citations_invalid": 0
+      },
+      "python-sdk": {
+        "citations_raw": 92,
         "invalid_citation_rate_raw": 0.0,
         "citation_dropped_rate": 0.0,
         "rows_citations_invalid": 0
@@ -246,12 +276,10 @@
   "reconciliation": {
     "litestar": {
       "decisions": {
-        "ADD_EVIDENCE": 56,
+        "ADD_EVIDENCE": 58,
         "ADD_NEW": 27,
         "ADD_PROPOSED not_merged": 10,
         "CLOSE_PROPOSED": 2,
-        "FLAG not_later,lower_authority": 1,
-        "FLAG not_later,lower_authority,low_confidence": 1,
         "PROMOTE": 9,
         "PROMOTED_FLAG": 2,
         "REJECT not_entailed": 12,
@@ -261,35 +289,33 @@
         "superseded": 12,
         "active": 29,
         "proposed": 4,
-        "flagged": 4
+        "flagged": 2
       }
     },
     "python-sdk": {
       "decisions": {
-        "ADD_EVIDENCE": 959,
-        "ADD_NEW": 701,
-        "ADD_PROPOSED not_merged": 1127,
-        "CLOSE_PROPOSED": 353,
-        "FLAG low_confidence": 12,
-        "FLAG lower_authority": 39,
-        "FLAG lower_authority,low_confidence": 3,
-        "FLAG not_later": 1,
-        "FLAG not_later,lower_authority": 6,
-        "FLAG not_later,lower_authority,low_confidence": 1,
-        "PROMOTE": 167,
+        "ADD_EVIDENCE": 982,
+        "ADD_NEW": 782,
+        "ADD_PROPOSED not_merged": 1077,
+        "CLOSE_PROPOSED": 543,
+        "FLAG low_confidence": 13,
+        "FLAG lower_authority": 33,
+        "PROMOTE": 176,
+        "PROMOTED_ADD_EVIDENCE": 3,
+        "PROMOTED_ADD_NEW": 17,
         "PROMOTED_FLAG": 18,
-        "PROMOTED_SUPERSEDE": 42,
+        "PROMOTED_SUPERSEDE": 34,
         "REJECT empty_span": 5,
         "REJECT file_not_in_event": 5,
         "REJECT not_entailed": 360,
         "REJECT span_not_found": 18,
-        "SUPERSEDE": 160
+        "SUPERSEDE": 141
       },
       "final_record_status": {
-        "active": 355,
-        "superseded": 555,
-        "proposed": 1060,
-        "flagged": 80
+        "active": 352,
+        "superseded": 718,
+        "proposed": 893,
+        "flagged": 64
       }
     }
   },
@@ -333,7 +359,19 @@
       },
       "total": 0.1043
     },
-    "scope_total_pilot": 10.7409
+    "rule fixes + 5R + ablations (this round)": {
+      "by_tag": {
+        "answer:5R_reconciled_rag": 0.0456,
+        "answer:5_reconciled": 0.0458,
+        "answer:5_reconciled_nolookup": 0.0341,
+        "extract": 0.0636,
+        "judge": 0.0007,
+        "relate": 0.8012,
+        "verify": 0.0111
+      },
+      "total": 1.0021
+    },
+    "scope_total_pilot": 11.6736
   },
   "pairs": {
     "structuring loses information? (RAG vs append-only)": {
@@ -358,17 +396,17 @@
       "litestar": {
         "4_append_only": 0.4545,
         "5_reconciled_nolookup": 0.4805,
-        "only 4_append_only correct": 3,
-        "only 5_reconciled_nolookup correct": 5,
-        "both correct": 32,
-        "neither": 37
+        "only 4_append_only correct": 2,
+        "only 5_reconciled_nolookup correct": 4,
+        "both correct": 33,
+        "neither": 38
       },
       "python-sdk": {
         "4_append_only": 0.325,
-        "5_reconciled_nolookup": 0.3125,
-        "only 4_append_only correct": 8,
+        "5_reconciled_nolookup": 0.35,
+        "only 4_append_only correct": 5,
         "only 5_reconciled_nolookup correct": 7,
-        "both correct": 18,
+        "both correct": 21,
         "neither": 47
       }
     },
@@ -383,9 +421,27 @@
       },
       "python-sdk": {
         "3L_rag_lookup": 0.9125,
-        "5_reconciled": 0.8875,
+        "5_reconciled": 0.9125,
+        "only 3L_rag_lookup correct": 2,
+        "only 5_reconciled correct": 2,
+        "both correct": 71,
+        "neither": 5
+      }
+    },
+    "does adding raw events to memory help? (RAG+lookup vs reconciled+RAG)": {
+      "litestar": {
+        "3L_rag_lookup": 0.987,
+        "5R_reconciled_rag": 0.987,
+        "only 3L_rag_lookup correct": 0,
+        "only 5R_reconciled_rag correct": 0,
+        "both correct": 76,
+        "neither": 1
+      },
+      "python-sdk": {
+        "3L_rag_lookup": 0.9125,
+        "5R_reconciled_rag": 0.8875,
         "only 3L_rag_lookup correct": 3,
-        "only 5_reconciled correct": 1,
+        "only 5R_reconciled_rag correct": 1,
         "both correct": 70,
         "neither": 6
       }
@@ -395,7 +451,7 @@
     "relate_candidate_cap": {
       "cap": 5,
       "claims_with_candidates": 3008,
-      "claims_capped": 1612
+      "claims_capped": 1566
     },
     "extract_key_cap": {
       "cap": 200,

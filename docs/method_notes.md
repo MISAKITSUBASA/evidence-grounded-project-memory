@@ -134,3 +134,91 @@ the files named in each section.
   - python-sdk 5n: 0.313 → 0.313;
   - litestar 5n: 0.494 → 0.481.
 - **Final runs:** `results/litestar-pilot-cfg5-v6`, `results/python-sdk-auto-v3`. Details are in `docs/case_studies.md`.
+
+## 10. General rule fixes after the dev analysis (`rule_fixes: [F1, F2, F3, F4]`)
+
+They come from the dev cases in `docs/case_studies.md`. Each is a general rule, switchable in config for before/after
+runs, and tested in `tests/test_rule_fixes.py`.
+
+- **F1: a PR's merge and its own squash commit are one source.**
+  - The merge event (`pr_merged`, authority 3) and its squash commit (authority 4, same timestamp) describe one
+    change. Before, a claim from the merge compared against a record from its own commit failed `lower_authority` /
+    `not_later` and was FLAGGED. That was 12 of 80 flags on python-sdk.
+  - Now, when a `pr_merged` or commit claim meets a record whose evidence includes the same PR's commit or merge
+    event, the decision is ADD_EVIDENCE (reason `same_source`) instead of FLAG or SUPERSEDE.
+  - Rule mode only.
+- **F2: no supersede across PRs.**
+  - A merge or commit no longer SUPERSEDEs a `proposed` record whose `source_pr` is a different PR. The new claim
+    becomes its own record (reason `other_pr_proposal`), and the other PR's proposal stays `proposed` until that PR is
+    merged or closed (case B).
+  - The PR's own merge still promotes its proposals as before.
+  - Rule mode only.
+- **F3: closing a PR closes everything resting on it.**
+  - On `pr_closed` without a merge, every `proposed` record that cites any event of that PR is closed. Before, only
+    records created by the PR's `pr_opened` event were closed. Now it includes records the PR's claims were added to
+    as evidence (case: PR #1932).
+  - The close is deterministic and does not depend on a claim extracted from the bare close event.
+  - Closed records render as `[REJECTED PROPOSAL: PR #N closed without merging at ts]`, where N comes from the close
+    event.
+- **F4: superseding takes same-fact siblings with it.**
+  - When a claim SUPERSEDEs its best candidate, every *other* candidate that meets all of these is superseded by the
+    same new record (audit reason `sibling_of:<record>`):
+    - it has the **same entity key**;
+    - it is **active**;
+    - relate already labelled it `supersedes` or `contradicts`;
+    - it **passes the same rules** (later, authority, agreement, F1, F2).
+  - "Same fact" is therefore decided by the existing relate result on that pair. There are no new LLM calls and no
+    string heuristics.
+  - Only candidates are considered, so the relate candidate cap (5) bounds it (case C).
+
+## 11. Config 5R: reconciled memory plus raw events
+
+- **Context:**
+  - the lookup facts, as in 3L and 5 (outside the budget in all three);
+  - config 5's records with their change-history markers, within 1,000 tokens;
+  - RAG event chunks, within 1,000 tokens.
+- **Budget:** the same 2,000-token budget as 3L, with the same answer prompt and citation post-check.
+- **Implementation:** `src/pmem/memory/hybrid.py`.
+
+## 12. Evaluation freeze (git tag `eval-freeze`, 2026-12-04)
+
+The system as tagged is the one the hand-written test set runs on. No system change happens before that run.
+
+**Changed after the dev analysis, and why.** Everything below came from the pilot, the auto questions, the 6 dev case
+questions and the synthetic data. None of it came from the hand-written questions.
+
+| change | why | where |
+|---|---|---|
+| verifier scope `event` (was `span`) | the span-only check rejected claims that combine points of one event | §1 |
+| deterministic metadata lookup (guardrail i) | attribution and status come from git/PR metadata | §2 |
+| citation post-check, event ids first in record contexts | models cited record keys | §3 |
+| `extract_key_cap` 200, `relate_candidate_cap` 5 | cost and prompt size on a 3,500-event window | §4, §4b |
+| closed-unmerged proposals stay visible as rejected | a rendering bug dropped them; 14 of 17 5n-vs-4 losses | §8 |
+| first plus two newest evidence ids shown | the merge event was hidden for long-lived records | §9 |
+| rule fixes F1–F4 | dev cases B and C, and merge-vs-own-commit flags | §10 |
+| config 5R (memory + RAG chunks) | asked for as a hybrid comparison | §11 |
+
+**Frozen settings:**
+
+| setting | value |
+|---|---|
+| model | claude-haiku-5-5, effort low |
+| `verify_scope` | event |
+| `extract_key_cap` | 200 |
+| `relate_candidate_cap` | 5 |
+| `rule_fixes` | F1–F4 |
+| τ | 2/3, with 3 relate samples |
+| context budget | 2,000 tokens (5R: 1,000 records + 1,000 chunks) |
+| `full_context_max_tokens` | 80,000 |
+| judge | string match, then LLM judge |
+
+**Final evaluation plan:**
+- Run each main config 3 times with different seeds (and run ids). An identical rerun is a cache hit, so the seed must
+  change.
+- Report bootstrap confidence intervals over questions.
+- The seed: `scripts/run_eval.py --seed N` changes the answer-stage seed (default 0 reproduces every earlier result from
+  the cache). Memory construction (extraction, verification, relate) keeps its cached calls, so the 3 runs measure
+  answer and judge variance on a fixed memory, not variance of memory construction. Re-seeding the memory pipeline
+  would re-bill relate and extraction: about $3–4 per python-sdk replay.
+- Spend so far is $11.67 of a $12 stop line. The 3-seed plan needs the budget raise the members asked for, confirmed by
+  Qian directly; see the session report.

@@ -91,6 +91,14 @@ class MemoryStore:
         return [self._rec(r) for r in self.db.execute(
             "SELECT * FROM records WHERE source_pr=? AND status='proposed' ORDER BY created_seq", (pr,))]
 
+    def proposed_with_pr_evidence(self, pr: str) -> list[Record]:
+        """Proposed records that cite any event of PR ``pr`` (created by it or with its claims added as evidence)."""
+        rows = self.db.execute(
+            "SELECT DISTINCT r.* FROM records r JOIN record_evidence e ON e.record_id = r.record_id "
+            "WHERE r.status='proposed' AND (r.source_pr=? OR e.event_id LIKE ?) ORDER BY r.created_seq",
+            (pr, f"pr:{pr}:%"))
+        return [self._rec(r) for r in rows]
+
     def as_of(self, ts: str, seq: int | None = None) -> list[tuple[Record, str]]:
         """Records visible at time ``ts`` with their status at that time:
         valid_from <= ts AND (valid_to IS NULL OR valid_to > ts) AND created_seq <= seq, status from history.

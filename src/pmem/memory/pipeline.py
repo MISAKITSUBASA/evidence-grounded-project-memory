@@ -3,6 +3,16 @@
 Per event: PR lifecycle (guardrail iv) -> extract (shared stream) -> verify (guardrail ii) -> candidates ->
 relate (n samples) -> rules -> apply. Every decision is written to audit_log.
 
+Rule fixes from the dev-case analysis (``rule_fixes``, default all four; see docs/method_notes.md §10):
+  F1  a PR's merge event and its own squash commit are one source: no FLAG between them (the claim is added as
+      evidence instead)
+  F2  a merge/commit never SUPERSEDEs a ``proposed`` record whose source_pr is another PR (the new claim is added as
+      its own record; the proposal stays proposed)
+  F3  on pr_closed (unmerged), every proposed record citing an event of that PR is closed, not only those it created
+  F4  a SUPERSEDE also supersedes the other active candidates with the same entity key that relate labelled
+      supersedes/contradicts and that pass the same rules (no extra LLM calls)
+F1, F2 apply in rule mode only (ablation A keeps the pure LLM decision); F3, F4 apply in both modes.
+
 Ablation switches: ``rule_mode`` ("rules" | "llm_only", ablation A), ``verify_evidence`` (ablation B),
 ``tau`` and ``n_samples`` (ablation C), ``verify_scope`` ("event" | "span", what the entailment check reads) and
 ``lookup`` (guardrail i: deterministic git/PR metadata facts for attribution and status questions; ``None`` is the
@@ -47,6 +57,14 @@ class Pending:
     agreement: float
 
 
+def closing_pr(r: Record) -> str | None:
+    """The PR whose close rejected this proposal: the newest pr:N:closed evidence, else source_pr."""
+    for x in reversed(r.evidence):
+        if x.startswith("pr:") and x.endswith(":closed"):
+            return x.split(":")[1]
+    return r.source_pr
+
+
 def shown_ev(r: Record) -> list[str]:
     """Evidence ids printed for a record: the first (where it came from) and the two newest (why it holds now, e.g.
     the merge that made a proposal active). Showing only the oldest three hid the merge of long-lived records."""
@@ -61,13 +79,16 @@ class ReconciledMemory:
                  n_samples: int = 3, rule_mode: str = "rules", verify_evidence: bool = True, budget_tokens: int = 2000,
                  store: MemoryStore | None = None, repo: str = "", verify_scope: str = "event",
                  lookup: MetadataLookup | None = None, name: str | None = None, workers: int = 1,
-                 candidate_cap: int | None = None):
+                 candidate_cap: int | None = None, rule_fixes=("F1", "F2", "F3", "F4")):
         self.client = client
         self.stream = stream or ClaimStream(client)
         self.embed_fn, self.tau, self.n, self.rule_mode = embed_fn, tau, n_samples, rule_mode
         self.verify_evidence, self.budget, self.repo = verify_evidence, budget_tokens, repo
         self.verify_scope, self.lookup = verify_scope, lookup
         self.candidate_cap = candidate_cap
+        self.fixes = set(rule_fixes or ())
+        self.ev_pr: dict[str, str | None] = {}  # event_id -> PR number (PR events and commits of merged PRs)
+        self.ev_kind: dict[str, str] = {}
         self.cap_stats = {"claims_with_candidates": 0, "claims_capped": 0}
         # workers > 1: verification of an event's claims and relate calls of one claim run concurrently. The
         # order of reconciliation (and so every decision) is the same as with workers=1.
@@ -83,6 +104,7 @@ class ReconciledMemory:
     def ingest(self, e: Event) -> None:
         if self.lookup is not None:
             self.lookup.ingest(e)
+        self.ev_pr[e.event_id], self.ev_kind[e.event_id] = pr_of(e), e.kind
         self._pr_lifecycle(e)
         claims = self.stream.claims(e)
         if self.verify_evidence and self.pool is not None and len(claims) > 1:
@@ -104,16 +126,37 @@ class ReconciledMemory:
                     if old.status in ("active", "proposed"):
                         self._apply_conflict(self.store.get(r.record_id), old, e, p.relation, p.agreement)
         elif e.kind == "pr_closed":
-            for r in self.store.proposed_from_pr(e.source_id):
+            closing = (self.store.proposed_with_pr_evidence(e.source_id) if "F3" in self.fixes
+                       else self.store.proposed_from_pr(e.source_id))
+            for r in closing:
                 self.store.set_status(r.record_id, "superseded", e.ts, e.seq, reason="pr_closed", valid_to=e.ts)
                 self.store.add_evidence(r.record_id, e.event_id, "", True, r.authority)  # the close is evidence too
                 self.store.audit(e.seq, e.event_id, None, r.record_id, None, None, "CLOSE_PROPOSED", "pr_closed")
                 self.pending.pop(r.record_id, None)
 
+    # ------------------------------------------------------------------ rules (+ fixes F1, F2)
+    def _same_source(self, e: Event, old: Record) -> bool:
+        """F1: ``e`` is a PR merge or commit and ``old`` rests on the same PR's merge or squash commit."""
+        pr = pr_of(e)
+        if "F1" not in self.fixes or pr is None or e.kind not in ("pr_merged", "commit"):
+            return False
+        return any(self.ev_pr.get(x) == pr and self.ev_kind.get(x) in ("commit", "pr_merged") for x in old.evidence)
+
+    def _decide(self, e: Event, old: Record, relation: str, agreement: float) -> tuple[Decision, str]:
+        if self.rule_mode != "rules":
+            return decide_llm_only(relation)
+        d, reason = decide(NewEvidence(e.ts, e.authority), OldRecord(old.valid_from, old.authority), relation,
+                           agreement, self.tau)
+        if d in (Decision.FLAG, Decision.SUPERSEDE) and self._same_source(e, old):
+            return Decision.ADD_EVIDENCE, "same_source"
+        if ("F2" in self.fixes and d == Decision.SUPERSEDE and old.status == "proposed" and old.source_pr
+                and old.source_pr != pr_of(e)):
+            return Decision.ADD_NEW, "other_pr_proposal"
+        return d, reason
+
     def _apply_conflict(self, new: Record, old: Record, e: Event, relation: str, agreement: float) -> None:
         """Re-run the rules for a promoted record against the record it would replace."""
-        d, reason = decide(NewEvidence(e.ts, e.authority), OldRecord(old.valid_from, old.authority), relation,
-                           agreement, self.tau) if self.rule_mode == "rules" else decide_llm_only(relation)
+        d, reason = self._decide(e, old, relation, agreement)
         if d == Decision.SUPERSEDE:
             self.store.set_status(old.record_id, "superseded", e.ts, e.seq, valid_to=e.ts, superseded_by=new.record_id)
         elif d == Decision.FLAG:
@@ -154,10 +197,7 @@ class ReconciledMemory:
             scored.append((PRIORITY[lab], -agr, rec.created_seq, lab, agr, rec))
         scored.sort(key=lambda t: t[:3])
         _, _, _, lab, agr, old = scored[0]
-        if self.rule_mode == "rules":
-            d, reason = decide(NewEvidence(e.ts, e.authority), OldRecord(old.valid_from, old.authority), lab, agr, self.tau)
-        else:
-            d, reason = decide_llm_only(lab)
+        d, reason = self._decide(e, old, lab, agr)
         self.store.audit(e.seq, e.event_id, cj, old.record_id, lab, agr, d.value, reason)
         if d == Decision.ADD_NEW:
             self._new_record(c, e, base_status, agr, None)
@@ -166,6 +206,16 @@ class ReconciledMemory:
         elif d == Decision.SUPERSEDE:
             new = self._new_record(c, e, "active", agr, None)
             self.store.set_status(old.record_id, "superseded", e.ts, e.seq, valid_to=e.ts, superseded_by=new.record_id)
+            if "F4" in self.fixes:  # siblings: same entity key, same relation verdict, same rules
+                for _, _, _, slab, sagr, sib in scored[1:]:
+                    if (sib.entity != old.entity or sib.status != "active" or slab not in ("supersedes", "contradicts")):
+                        continue
+                    sd, sreason = self._decide(e, sib, slab, sagr)
+                    if sd == Decision.SUPERSEDE:
+                        self.store.set_status(sib.record_id, "superseded", e.ts, e.seq, valid_to=e.ts,
+                                              superseded_by=new.record_id)
+                        self.store.audit(e.seq, e.event_id, cj, sib.record_id, slab, sagr, "SUPERSEDE",
+                                         f"sibling_of:{old.record_id}")
         elif d == Decision.ADD_PROPOSED:
             new = self._new_record(c, e, "proposed", agr, reason)
             self.pending[new.record_id] = Pending(old.record_id, lab, agr)
@@ -183,7 +233,7 @@ class ReconciledMemory:
                 if r.superseded_by is None:  # closed proposal (PR closed unmerged): never became project state, but
                     if r.valid_to is not None and r.valid_to <= as_of:  # the rejection itself is a fact to keep
                         items.append((f"{r.entity} {r.attribute} {r.value}",
-                                      f"- [events: {', '.join(r.evidence[-3:])}] [REJECTED PROPOSAL: PR #{r.source_pr} "
+                                      f"- [events: {', '.join(r.evidence[-3:])}] [REJECTED PROPOSAL: PR #{closing_pr(r)} "
                                       f"closed without merging at {r.valid_to}] {r.entity} / {r.attribute} was "
                                       f"proposed as: {r.value} (proposed {r.valid_from})"))
                         recs.append(r)
@@ -219,8 +269,9 @@ class ReconciledMemory:
 
 
 def make_full_system(client: LLMClient, cfg: dict, embed_fn, *, use_lookup: bool = True, name_status=None,
-                     name: str | None = None, workers: int = 1) -> ReconciledMemory:
+                     name: str | None = None, workers: int = 1, rule_fixes=None) -> ReconciledMemory:
     return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"],
                             verify_scope=cfg.get("verify_scope", "event"),
                             lookup=MetadataLookup(name_status) if use_lookup else None, name=name, workers=workers,
-                            candidate_cap=cfg.get("relate_candidate_cap"))
+                            candidate_cap=cfg.get("relate_candidate_cap"),
+                            rule_fixes=cfg.get("rule_fixes", ["F1", "F2", "F3", "F4"]) if rule_fixes is None else rule_fixes)

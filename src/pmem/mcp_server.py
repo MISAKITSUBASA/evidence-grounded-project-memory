@@ -26,6 +26,7 @@ from mcp.server.mcpserver import MCPServer
 
 from pmem.events.store import EventStore
 from pmem.memory.attribution import who_changed_path
+from pmem.memory.pipeline import closing_pr
 from pmem.memory.retrieve import rank
 from pmem.memory.store import MemoryStore
 
@@ -80,7 +81,7 @@ class Backend:
         if status == "superseded":
             if rec.superseded_by is None:
                 d["status_as_of"] = "rejected_proposal"
-                d["note"] = f"PR #{rec.source_pr} closed without merging at {rec.valid_to}"
+                d["note"] = f"PR #{closing_pr(rec)} closed without merging at {rec.valid_to}"
             else:
                 d["valid_to"], d["superseded_by"] = rec.valid_to, rec.superseded_by
         if status == "proposed" and rec.source_pr:

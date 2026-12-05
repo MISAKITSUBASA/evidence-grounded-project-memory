@@ -44,13 +44,16 @@ Each scenario has a suggested prompt and the tool calls it should trigger.
 2. **A question whose answer changed (FastMCP → MCPServer).** "As of 2026-02-01, what is the high-level server class
    called on main and how do I import it? What was it before?"
    - Calls `get_history("fastmcp.mcp_server_attribute", as_of="2026-02-01T00:00:00Z")`.
-   - Shows `r000056` "rename FastMCP class to MCPServer" (proposed, `pr:1951:opened`) superseded on 2026-01-25 by
-     `r000061` (active, `commit:65c614e48e83`, `pr:1951:merged`).
+   - Shows `r000055` "rename FastMCP class to MCPServer" (proposed, `pr:1951:opened`) superseded on 2026-01-25 by
+     `r000060` (active, `commit:65c614e48e83`, `pr:1951:merged`). Record ids are those of the frozen store built by
+     `scripts/build_memory.py`.
    - The RAG baseline answers the same question correctly too (`results/python-sdk-cases-dev/3_rag.jsonl`, A2). The
      difference worth showing is the explicit change record with its superseding evidence, not the answer.
-   - **Be candid:** the same history lists `r000051` (PR #1946's property proposal) as "superseded" by the rename.
-     That is case B in `docs/case_studies.md`: the proposal was in fact rejected when the PR was closed. It is a good
-     moment to show the audit trail exposing an error.
+   - The same history, as of 2026-02-11, shows `r000050` (PR #1946's property proposal) as a `rejected_proposal`: "PR
+     #1946 closed without merging at 2026-02-10".
+   - Before the rule fixes F2/F3, this record was wrongly marked "superseded" by the rename (case B in
+     `docs/case_studies.md`). That is a good story for "how the audit trail exposed an error, and the general rule that
+     fixed it".
 3. **"Why do you think so?"**
    - `get_evidence("pr:1951:merged")` returns the raw event and its GitHub URL.
    - `who_changed("src/mcp/server/mcpserver/server.py", as_of=…)` gives deterministic attribution from git.
@@ -61,5 +64,5 @@ Record a backup screen capture of all three scenarios (OBS or QuickTime).
 ## Known limits to mention if asked
 
 - Record evidence has no timestamp of its own; the server filters evidence by event time for `as_of`.
-- About 15% of python-sdk flags (12 of 80) are a PR merge "conflicting" with its own squash commit (case C).
+- After rule fix F1, a PR's merge no longer "conflicts" with its own squash commit. python-sdk has 64 flags.
 - Entity keys can be reused for different facts or split across several records for one fact (cases B and C).

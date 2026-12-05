@@ -22,12 +22,13 @@ the provided project memory. Give a short answer (a phrase or one sentence). Cit
 If the memory does not contain the answer, set "unknown" to true and answer "unknown"."""
 
 
-def answer(client: LLMClient, repo: str, question: str, as_of: str, ctx: ContextBundle, *, tag: str = "answer") -> Result:
+def answer(client: LLMClient, repo: str, question: str, as_of: str, ctx: ContextBundle, *, tag: str = "answer",
+           seed: int = 0) -> Result:
     user = (
         f"Repository: {repo}\nAs of: {as_of}\n\n<memory>\n{ctx.text or '(empty)'}\n</memory>\n\n"
         f"Question: {question}"
     )
     return client.complete(
         [{"role": "user", "content": user}], system=SYSTEM, json_schema=ANSWER_SCHEMA, temperature=0.0,
-        max_tokens=1500, tag=tag,
+        max_tokens=1500, tag=tag, seed=seed,
     )

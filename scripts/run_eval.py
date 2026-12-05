@@ -30,7 +30,8 @@ from pmem.qa.questions import load
 
 
 NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapped", "2": "2_rolling_summary", "3": "3_rag",
-         "3L": "3L_rag_lookup", "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup"}
+         "3L": "3L_rag_lookup", "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup",
+         "5R": "5R_reconciled_rag"}
 
 
 def make_systems(names, client, cfg, name_status=None, workers=1):
@@ -63,6 +64,15 @@ def make_systems(names, client, cfg, name_status=None, workers=1):
     try:
         from pmem.memory.pipeline import make_full_system  # stage 4
         table["5"] = lambda: make_full_system(client, cfg, emb, name_status=name_status, workers=workers)
+        from pmem.memory.hybrid import MemoryRAG
+
+        def five_r():
+            half = cfg["context_budget_tokens"] // 2
+            mem = make_full_system(client, cfg, emb, name_status=name_status, workers=workers)
+            mem.budget = half
+            return MemoryRAG(mem, RAG(top_k=cfg["retrieval_top_k"], budget_tokens=cfg["context_budget_tokens"] - half,
+                                      chunk_tokens=cfg["chunk_tokens"], model=cfg["embedding_model"]))
+        table["5R"] = five_r
         table["5n"] = lambda: make_full_system(client, cfg, emb, use_lookup=False, name="5_reconciled_nolookup",
                                                workers=workers)
     except ImportError:
@@ -82,6 +92,8 @@ def main() -> int:
     ap.add_argument("--stop-at", type=float, help="lower the budget cap for this process (USD, scope total)")
     ap.add_argument("--stop-after-last-checkpoint", action="store_true",
                     help="ingest only up to the last question checkpoint (dev runs on a few early questions)")
+    ap.add_argument("--rule-fixes", help='config 5 rule fixes, e.g. "F1,F2" or "" for none (default: config)')
+    ap.add_argument("--seed", type=int, default=0, help="answer-stage seed (a new seed = new answers, not cache hits)")
     ap.add_argument("--workers", type=int, default=1, help="config 5: concurrent verify/relate calls")
     ap.add_argument("--verify-scope", choices=["event", "span"], help="override verify_scope from the config")
     a = ap.parse_args()
@@ -92,6 +104,8 @@ def main() -> int:
     cfg = load_config()
     if a.stop_at is not None:
         cfg["llm"]["budget_usd"] = min(float(cfg["llm"]["budget_usd"]), a.stop_at)
+    if a.rule_fixes is not None:
+        cfg["rule_fixes"] = [f for f in a.rule_fixes.split(",") if f]
     if a.verify_scope:
         cfg["verify_scope"] = a.verify_scope
     rc = next(r for r in yaml.safe_load(Path("configs/repos.yaml").read_text())["repos"] if r["id"] == a.repo)
@@ -109,8 +123,8 @@ def main() -> int:
     git_dir = Path("data/raw") / rc["name"].replace("/", "__") / "git"  # read-only: git show --name-status
     name_status = git_name_status(git_dir) if git_dir.exists() else None
     systems = make_systems(a.configs.split(","), client, cfg, name_status, a.workers)
-    summary = run(run_id, rc["name"], events, qs, systems, client, client, config_snapshot=cfg,
-                  log=lambda m: print(m, file=sys.stderr))
+    summary = run(run_id, rc["name"], events, qs, systems, client, client, config_snapshot={**cfg, "answer_seed": a.seed},
+                  log=lambda m: print(m, file=sys.stderr), seed=a.seed)
     print(f"results/{run_id}/summary.json; spent in scope {client.spent():.4f} USD")
     for k, v in summary.items():
         print(f"{k:20s} acc={v['accuracy']} stale={v['stale_rate_on_changed']} abstain={v['abstain_rate']} "

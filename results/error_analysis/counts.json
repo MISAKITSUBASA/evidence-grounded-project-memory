@@ -45,5 +45,6 @@
       "memory correct but retrieval/answer failed": 0
     }
   },
-  "note": "Auto questions contain no decision questions; all 24 auto-question failures of configs 5 and 3L (litestar 8, python-sdk 16) are file-existence questions. 'memory correct but retrieval/answer failed' splits into answer (8) and retrieval (8), see the notes column. Dev case questions: 6 questions written for docs/case_studies.md, graded by hand; only failures are listed (config 5: A1, B1, B2, C1; 3L: A1)."
+  "note": "Auto questions contain no decision questions; all 24 auto-question failures of configs 5 and 3L (litestar 8, python-sdk 16) are file-existence questions. 'memory correct but retrieval/answer failed' splits into answer (8) and retrieval (8), see the notes column. Dev case questions: 6 questions written for docs/case_studies.md, graded by hand; only failures are listed (config 5: A1, B1, B2, C1; 3L: A1).",
+  "runs": "pre-freeze runs results/litestar-pilot-cfg5-v6 and results/python-sdk-auto-v3, before rule fixes F1-F4; after the fixes config 5 has 7 auto-question failures on litestar and 7 on python-sdk, again all file-existence questions (results/litestar-fixes-F1F2F3F4, results/python-sdk-auto-v4)"
 }

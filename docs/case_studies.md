@@ -78,6 +78,62 @@ reconciliation goes wrong on decision-like questions.
 
 ---
 
+## After the general rule fixes F1–F4 (frozen system, `eval-freeze`)
+
+The cases below led to four general rules, described in `docs/method_notes.md` §10. All four are on in the frozen
+system. Final runs:
+- `results/python-sdk-auto-v4`;
+- `results/litestar-fixes-F1F2F3F4`;
+- `results/python-sdk-cases-dev-v2`.
+
+3 and 3L are unchanged, so their earlier runs are reused.
+
+| config | litestar (77) | python-sdk (80) | dev cases, by hand (6) |
+|---|---|---|---|
+| 3 RAG | 0.935 | 0.725 | 5/6 |
+| 3L RAG + lookup | **0.987** | **0.913** | 5/6 |
+| 4 append-only | 0.455 | 0.325 | – |
+| 5n reconciled, no lookup | 0.481 | 0.350 | 4/6 |
+| 5 reconciled | 0.909 | **0.913** | 4/6 |
+| 5R reconciled + RAG chunks | **0.987** | 0.888 | 4/6 |
+
+Questions only one side got right:
+
+| comparison | litestar | python-sdk |
+|---|---|---|
+| 3L vs 5 | 6 vs 0 | 2 vs 2 |
+| 3L vs 5R | 0 vs 0 | 3 vs 1 |
+| 4 vs 5n | 2 vs 4 | 5 vs 7 |
+
+**What each fix did:**
+- **litestar, cumulative series** (`results/litestar-fixes-{none,F1,F1F2,F1F2F3,F1F2F3F4}`): accuracy 0.909 at every
+  step.
+  - Only F1 fires: the 2 merge-vs-own-commit flags become `same_source` evidence.
+  - F2–F4 never apply in this 100-event window.
+- **python-sdk** (one replay with all four fixes; per-fix python-sdk replays did not fit the $12 stop line):
+  - config 5: 0.888 → 0.913;
+  - 5n: 0.313 → 0.350.
+- **Decision counts on python-sdk:**
+  - F1 turned 21 merge-vs-own-commit conflicts into evidence (flags 80 → 64);
+  - F2 blocked 51 cross-PR supersedes;
+  - F3 closed 543 proposals instead of 353 (proposed records at the end: 1,060 → 893);
+  - F4 superseded 19 same-fact siblings.
+- **Dev cases:**
+  - B1 and B2 are now correct for 5, 5n and 5R: "still proposed, not merged", then "rejected: PR #1946 closed without
+    merging on 2026-02-10".
+  - C1 is still wrong for all three. F4 superseded two of the three stale "README documents v1" records (`r000115`,
+    `r000118`). The third, `r000117`, was not among that claim's candidates, and at #1972's merge relate labelled the
+    claim "main contains v2" *consistent* with it. Remaining cause: a relation-label error on top of extraction
+    granularity (the README change was extracted as a fact about the branch).
+- **5R does not beat 3L.** Splitting the 2,000-token budget between records and raw chunks matches 3L on litestar and
+  is slightly below it on python-sdk.
+
+**Overall, on these questions:**
+- With the lookup on both sides, reconciled memory ties RAG + lookup on python-sdk and trails it on litestar.
+- Without the lookup, reconciliation is now slightly ahead of append-only.
+- Neither question set contains decision questions. The hand-written test set, run once on the frozen system, is the
+  real test.
+
 ## Case studies (python-sdk)
 
 All answers come from `results/python-sdk-cases-dev/`, with the same model, prompt and 2,000-token budget for every

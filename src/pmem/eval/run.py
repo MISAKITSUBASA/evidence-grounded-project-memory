@@ -25,7 +25,7 @@ from .metrics import citation_stats, summarize
 
 
 def run_config(system, events: list[Event], questions: list[Question], client: LLMClient, repo: str,
-               judge_client: LLMClient | None, log=print) -> list[dict]:
+               judge_client: LLMClient | None, log=print, seed: int = 0) -> list[dict]:
     by_seq: dict[int, list[Question]] = defaultdict(list)
     last_seq = events[-1].seq if events else -1
     for q in questions:
@@ -36,7 +36,7 @@ def run_config(system, events: list[Event], questions: list[Question], client: L
         system.ingest(e)
         for q in by_seq.get(e.seq, []):
             ctx = system.context_for(q.question, q.checkpoint)
-            r = answer(client, repo, q.question, q.checkpoint, ctx, tag=f"answer:{system.name}")
+            r = answer(client, repo, q.question, q.checkpoint, ctx, tag=f"answer:{system.name}", seed=seed)
             label, method = grade(judge_client, q, r.parsed)
             raw = list((r.parsed or {}).get("evidence_event_ids", []) or [])
             chk = check_citations(raw, ctx.source_event_ids)  # same deterministic post-check for every config
@@ -67,7 +67,7 @@ def git_sha() -> str:
 def run(
     run_id: str, repo: str, events: list[Event], questions: list[Question],
     systems: dict[str, Callable[[], object]], client: LLMClient, judge_client: LLMClient | None,
-    out_root: Path = Path("results"), config_snapshot: dict | None = None, log=print,
+    out_root: Path = Path("results"), config_snapshot: dict | None = None, log=print, seed: int = 0,
 ) -> dict:
     out = out_root / run_id
     out.mkdir(parents=True, exist_ok=True)
@@ -82,7 +82,7 @@ def run(
     for name, make in systems.items():
         first_usage_id = client.db.execute("SELECT COALESCE(MAX(id), 0) FROM usage").fetchone()[0]
         system = make()
-        rows = run_config(system, events, questions, client, repo, judge_client, log)
+        rows = run_config(system, events, questions, client, repo, judge_client, log, seed=seed)
         (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
         store = getattr(system, "store", None)
         if store is not None:  # config (5): keep the audit log and final records for error analysis

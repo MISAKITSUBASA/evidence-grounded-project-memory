@@ -34,6 +34,8 @@ extract_key_cap: 200
 # Config (5): at most this many candidate records per claim for relation classification (each costs n samples).
 # Exact (entity, attribute) matches newest first, then embedding matches by similarity.
 relate_candidate_cap: 5
+# Config (5) rule fixes from the dev-case analysis (docs/method_notes.md §10). Remove entries for before/after runs.
+rule_fixes: [F1, F2, F3, F4]
 # Config (5) evidence verifier: what the LLM entailment check reads. "event" (whole event, truncated) or "span"
 # (quoted span only; the original strict check). The verbatim-span check runs in both modes.
 verify_scope: event

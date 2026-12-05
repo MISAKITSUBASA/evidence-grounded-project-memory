@@ -1,0 +1,163 @@
+[
+  {
+    "variant": "full",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.175,
+    "incorrect_overwrite_range": "0.11-0.25",
+    "supersede_decisions": 40,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.791,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 14,
+      "conf_fn": 7,
+      "sup_total": 40,
+      "sup_wrong": 7,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "A_llm_only",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.8529,
+    "incorrect_overwrite_range": "0.80-1.00",
+    "supersede_decisions": 34,
+    "missed_supersede_rate": 0.7222,
+    "conflict_precision": 0.9286,
+    "conflict_recall": 0.65,
+    "final_state_accuracy": 0.7297,
+    "final_state_range": "0.57-1.00",
+    "counts": {
+      "conf_tp": 39,
+      "conf_fp": 3,
+      "conf_fn": 21,
+      "sup_total": 34,
+      "sup_wrong": 29,
+      "should_supersede": 18,
+      "missed_supersede": 13,
+      "final_ok": 27,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "B_no_verify",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.2128,
+    "incorrect_overwrite_range": "0.20-0.25",
+    "supersede_decisions": 47,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.75,
+    "conflict_recall": 0.9,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 54,
+      "conf_fp": 18,
+      "conf_fn": 6,
+      "sup_total": 47,
+      "sup_wrong": 10,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "C_tau0.4",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.175,
+    "incorrect_overwrite_range": "0.11-0.25",
+    "supersede_decisions": 40,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.791,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 14,
+      "conf_fn": 7,
+      "sup_total": 40,
+      "sup_wrong": 7,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "C_tau0.6",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.175,
+    "incorrect_overwrite_range": "0.11-0.25",
+    "supersede_decisions": 40,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.791,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 14,
+      "conf_fn": 7,
+      "sup_total": 40,
+      "sup_wrong": 7,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "C_tau0.8",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.1538,
+    "incorrect_overwrite_range": "0.11-0.25",
+    "supersede_decisions": 39,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.791,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 14,
+      "conf_fn": 7,
+      "sup_total": 39,
+      "sup_wrong": 6,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  },
+  {
+    "variant": "C_tau1.0",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.1538,
+    "incorrect_overwrite_range": "0.11-0.25",
+    "supersede_decisions": 39,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.791,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8919,
+    "final_state_range": "0.80-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 14,
+      "conf_fn": 7,
+      "sup_total": 39,
+      "sup_wrong": 6,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 33,
+      "final_n": 37
+    }
+  }
+]

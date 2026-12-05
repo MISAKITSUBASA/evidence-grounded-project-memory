@@ -3,6 +3,7 @@
 
     python scripts/run_synth.py --generate                      # data/synth/*.jsonl, seed from configs/default.yaml
     python scripts/run_synth.py --eval proj1 --max-events 100   # real LLM run, pilot scale
+    python scripts/run_synth.py --eval proj1,proj2,proj3 --out results/ablations   # several projects + pooled table
 
 Variants: full (rules, tau=2/3, 3 samples), A_llm_only, B_no_verify, C_tau{0.4,0.6,0.8,1.0} with 5 samples.
 """
@@ -36,6 +37,8 @@ def main() -> int:
     ap.add_argument("--eval")
     ap.add_argument("--max-events", type=int, default=100)
     ap.add_argument("--variants", default="all")
+    ap.add_argument("--out", type=Path, default=Path("results/synth"))
+    ap.add_argument("--stop-at", type=float, help="lower the budget cap for this run (USD, scope total)")
     a = ap.parse_args()
     cfg = load_config()
     if a.generate:
@@ -47,27 +50,73 @@ def main() -> int:
             print("refusing: synthetic runs above 100 events need the members' go-ahead", file=sys.stderr)
             return 2
         load_dotenv(".env")
-        events = load(OUT / f"{a.eval}.jsonl")[: a.max_events]
-        client = LLMClient(cfg, run_id=f"synth-{a.eval}")
+        if a.stop_at is not None:
+            cfg["llm"]["budget_usd"] = min(float(cfg["llm"]["budget_usd"]), a.stop_at)
+        allres = {}
+        for proj in a.eval.split(","):
+            allres[proj] = run_project(proj, cfg, a)
+        if len(allres) > 1 or a.out != Path("results/synth"):
+            write_summary(allres, a.out)
+    return 0
+
+
+def run_project(proj, cfg, a):
+    if True:
+        events = load(OUT / f"{proj}.jsonl")[: a.max_events]
+        client = LLMClient(cfg, run_id=f"synth-{proj}")
         emb = lambda t, query=False: embed(t, cfg["embedding_model"], query=query)  # noqa: E731
         res = {}
         for name, kw in variants():
             if a.variants != "all" and name not in a.variants.split(","):
                 continue
-            m = ReconciledMemory(client, ClaimStream(client), embed_fn=emb, repo=f"synth/{a.eval}", **kw)
+            m = ReconciledMemory(client, ClaimStream(client), embed_fn=emb, repo=f"synth/{proj}",
+                                 candidate_cap=cfg.get("relate_candidate_cap"), rule_fixes=cfg.get("rule_fixes"), **kw)
             for se in events:
                 m.ingest(se.event)
             active = [(r.entity, r.value) for r in m.store.current(("active",))]
             res[name] = score(events, m.store.audit_rows(), active)
             res[name]["decisions"] = _counts(m.store.audit_rows())
             print(name, json.dumps(res[name]), file=sys.stderr)
-        out = Path("results/synth")
+        out = a.out
         out.mkdir(parents=True, exist_ok=True)
-        (out / f"{a.eval}_ablations.json").write_text(json.dumps({"project": a.eval, "events": len(events),
-                                                                   "spent_scope_usd": round(client.spent(), 6),
-                                                                   "variants": res}, indent=2))
-        print(json.dumps(res, indent=2))
-    return 0
+        (out / f"{proj}_ablations.json").write_text(json.dumps({"project": proj, "events": len(events),
+                                                                "spent_scope_usd": round(client.spent(), 6),
+                                                                "variants": res}, indent=2))
+        return res
+
+
+def write_summary(allres: dict, out: Path) -> None:
+    """Pooled rates over projects (sums of counts) plus the per-project min-max of each rate."""
+    names = list(next(iter(allres.values())).keys())
+    rows = []
+    for name in names:
+        c = {}
+        for res in allres.values():
+            for k, v in res[name]["counts"].items():
+                c[k] = c.get(k, 0) + v
+        def rate(n, d):
+            return round(n / d, 4) if d else None
+        per = lambda key: [r[name][key] for r in allres.values() if r[name][key] is not None]  # noqa: E731
+        rng = lambda key: f"{min(per(key)):.2f}-{max(per(key)):.2f}" if per(key) else ""  # noqa: E731
+        rows.append({
+            "variant": name, "projects": len(allres),
+            "incorrect_overwrite_rate": rate(c["sup_wrong"], c["sup_total"]),
+            "incorrect_overwrite_range": rng("incorrect_overwrite_rate"),
+            "supersede_decisions": c["sup_total"],
+            "missed_supersede_rate": rate(c["missed_supersede"], c["should_supersede"]),
+            "conflict_precision": rate(c["conf_tp"], c["conf_tp"] + c["conf_fp"]),
+            "conflict_recall": rate(c["conf_tp"], c["conf_tp"] + c["conf_fn"]),
+            "final_state_accuracy": rate(c["final_ok"], c["final_n"]),
+            "final_state_range": rng("final_state_accuracy"),
+            "counts": c,
+        })
+    (out / "summary.json").write_text(json.dumps(rows, indent=2))
+    cols = ["variant", "incorrect_overwrite_rate", "incorrect_overwrite_range", "supersede_decisions",
+            "missed_supersede_rate", "conflict_precision", "conflict_recall", "final_state_accuracy", "final_state_range"]
+    lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+    lines += ["| " + " | ".join(str(r[k]) for k in cols) + " |" for r in rows]
+    (out / "summary.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
 
 
 def _counts(rows):
