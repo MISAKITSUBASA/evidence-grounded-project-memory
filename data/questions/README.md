@@ -9,8 +9,7 @@ One file per repo: `data/questions/<repo_id>.jsonl`, one JSON object per line (P
 `data/pilot/litestar/events.md` (and `reversal_clues.md`), with each question timed in
 `data/pilot/litestar/annotation_timing.csv`.
 
-Pilot target: 10 factual (`workflow` / `impl_status` / `attribution`) + 10 `decision`; at least 6 with
-`answer_changed: true` inside the window. Checkpoints are listed at the top of `events.md`; a question at a
+Target (revised 12/4): 10 per repo, 5 per member (rows 001–005 QT, 011–015 MZ): mostly factual (`workflow` / `impl_status` / `attribution`) plus 1–2 `decision` per member on topics not in `<repo>_candidates.csv`; at least 4 with `answer_changed: true` inside the window. The hand-written questions are the control group for the AI-drafted ones. Checkpoints are listed at the top of `events.md`; a question at a
 checkpoint may only depend on events up to that checkpoint's seq.
 
 Fields (all required unless marked optional):

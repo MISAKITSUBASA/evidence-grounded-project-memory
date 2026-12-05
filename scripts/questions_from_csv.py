@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sqlite3
 import sys
 from collections import Counter
@@ -53,6 +54,24 @@ def repo_window(repo: str, root: Path) -> dict:
             win = r.get("pilot") or r.get("eval")
             return win
     raise SystemExit(f"unknown repo {repo!r} in configs/repos.yaml")
+
+
+def thread(event_id: str) -> str:
+    m = re.match(r"(pr|issue):(\d+)", event_id)
+    return f"{m.group(1)}:{m.group(2)}" if m else event_id
+
+
+def candidate_threads(root: Path, repo: str) -> set[str]:
+    """Threads cited by the AI-drafted candidates (evidence ids and the threads listed in notes)."""
+    p = root / f"data/questions/{repo}_candidates.csv"
+    if not p.exists():
+        return set()
+    out = set()
+    with open(p, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out |= {thread(e) for e in split(r.get("evidence_event_ids", ""))}
+            out |= set(re.findall(r"(?:pr|issue):\d+", r.get("notes", "")))
+    return out
 
 
 def parse_time(s: str) -> datetime | None:
@@ -163,6 +182,11 @@ def convert(repo: str, root: Path, csv_path: Path | None = None, db_path: Path |
         elif prev_vals:
             warnings.append(f"{where}: previous_answer given but answer_changed is N; ignored")
 
+        if not candidates and cat == "decision":
+            overlap = sorted({thread(e) for e in evidence} & candidate_threads(root, repo))
+            if overlap:
+                warnings.append(f"{where}: decision topic already in the candidates sheet ({', '.join(overlap)}); "
+                                "pick another topic so the hand-written control group stays separate")
         row_has_errors = any(e.startswith(where + ":") for e in errors)
         try:
             if row_has_errors:
@@ -225,11 +249,12 @@ def report(repo: str, questions, errors, warnings, agreement) -> str:
     factual = sum(v for k, v in cats.items() if k != "decision")
     changed = sum(q.answer_changed for q in questions)
     by_person = Counter(q.annotator for q in questions)
-    lines = [f"== {repo}: {len(questions)} questions (target 20)",
-             f"   decision {cats.get('decision', 0)} (target 10) · factual {factual} (target 10) "
+    lines = [f"== {repo}: {len(questions)} questions (target 10: rows 001-005 QT, 011-015 MZ)",
+             f"   decision {cats.get('decision', 0)} (target 2-4, topics not in the candidates sheet) · "
+             f"factual {factual} (target 6-8) "
              f"[workflow {cats.get('workflow', 0)}, impl_status {cats.get('impl_status', 0)}, "
              f"attribution {cats.get('attribution', 0)}]",
-             f"   answer changed {changed} (target >= 6) · by annotator {dict(by_person)}"]
+             f"   answer changed {changed} (target >= 4) · by annotator {dict(by_person)} (target 5 each)"]
     yes, n = agreement
     lines.append(f"   second annotation: {n} done (target 6)" + (f", agree {yes}/{n}" if n else ""))
     if warnings:
