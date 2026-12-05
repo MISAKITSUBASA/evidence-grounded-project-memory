@@ -1,0 +1,25 @@
+[
+  {
+    "variant": "full",
+    "projects": 6,
+    "incorrect_overwrite_rate": 0.1818,
+    "incorrect_overwrite_range": "0.12-0.25",
+    "supersede_decisions": 33,
+    "missed_supersede_rate": 0.0,
+    "conflict_precision": 0.803,
+    "conflict_recall": 0.8833,
+    "final_state_accuracy": 0.8378,
+    "final_state_range": "0.67-1.00",
+    "counts": {
+      "conf_tp": 53,
+      "conf_fp": 13,
+      "conf_fn": 7,
+      "sup_total": 33,
+      "sup_wrong": 6,
+      "should_supersede": 18,
+      "missed_supersede": 0,
+      "final_ok": 31,
+      "final_n": 37
+    }
+  }
+]

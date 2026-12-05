@@ -85,11 +85,11 @@ def parse_time(s: str) -> datetime | None:
 
 
 def convert(repo: str, root: Path, csv_path: Path | None = None, db_path: Path | None = None,
-            candidates: bool = False, all_rows: bool = False):
+            candidates: bool = False, all_rows: bool = False, dev: bool = False):
     """Return (questions, timing_rows, errors, warnings, agreement)."""
     win = repo_window(repo, root)
     cps = {i + 1: cp for i, cp in enumerate(win["checkpoints"])}
-    csv_path = csv_path or root / f"data/questions/{repo}_{'candidates' if candidates else 'manual'}.csv"
+    csv_path = csv_path or root / f"data/questions/{repo}_{'dev_candidates' if dev else 'candidates' if candidates else 'manual'}.csv"
     db_path = db_path or root / f"data/events/{repo}.sqlite"
     if db_path.exists():
         db = sqlite3.connect(db_path)
@@ -195,7 +195,7 @@ def convert(repo: str, root: Path, csv_path: Path | None = None, db_path: Path |
                 qid=qid, checkpoint=cp["as_of"], checkpoint_seq=cp["seq"], category=cat or "workflow",
                 question=row["question"], answer=row.get("answer", ""), acceptable=split(row.get("acceptable", "")),
                 previous_answers=previous, answer_changed=changed, evidence_event_ids=evidence,
-                label_source="ai_drafted_human_verified" if candidates else "manual",
+                label_source=("ai_drafted_dev" if dev else "ai_drafted_human_verified") if candidates else "manual",
                 drafted_by=(row.get("drafted_by") or None) if candidates else None,
                 annotator=row.get("checker") or row.get("annotator") or None,
                 second_annotator=row.get("second_annotator") or None,
@@ -210,7 +210,7 @@ def convert(repo: str, root: Path, csv_path: Path | None = None, db_path: Path |
         t0, t1 = parse_time(row.get("started_at", "")), parse_time(row.get("finished_at", ""))
         if not minutes and t0 and t1:
             minutes = f"{(t1 - t0).total_seconds() / 60:.0f}"
-        if not minutes and not (candidates and all_rows):
+        if not minutes and not (candidates and (all_rows or dev)):
             warnings.append(f"{where}: no time recorded (minutes, or started_at + finished_at)")
         timing.append({"qid": qid, "annotator": row.get("annotator", ""), "category": cat,
                        "checkpoint": cp["as_of"], "started_at": row.get("started_at", ""),
@@ -271,18 +271,23 @@ def main(argv=None) -> int:
     ap.add_argument("repo", choices=["litestar", "python-sdk"])
     ap.add_argument("--check", action="store_true", help="check only, write nothing")
     ap.add_argument("--candidates", action="store_true", help="the AI-drafted sheet <repo>_candidates.csv")
+    ap.add_argument("--dev", action="store_true",
+                    help="with --candidates: the development sheet <repo>_dev_candidates.csv -> <repo>_dev.jsonl")
     ap.add_argument("--all-rows", action="store_true", help="with --candidates: check every row, not only keep=Y")
     ap.add_argument("--root", default=".")
     a = ap.parse_args(argv)
     root = Path(a.root)
     questions, timing, errors, warnings, agreement = convert(a.repo, root, candidates=a.candidates,
-                                                             all_rows=a.all_rows)
+                                                             all_rows=a.all_rows, dev=a.dev)
     if a.candidates:
         print(report_candidates(a.repo, questions, errors, warnings))
         if errors:
             return 1
         if not a.check and not a.all_rows:
-            dump(questions, root / f"data/questions/{a.repo}_ai.jsonl")
+            dump(questions, root / f"data/questions/{a.repo}_{'dev' if a.dev else 'ai'}.jsonl")
+            if a.dev:
+                print(f"wrote data/questions/{a.repo}_dev.jsonl ({len(questions)} kept)")
+                return 0
             tpath = root / f"data/pilot/{a.repo}/verification_timing.csv"
             with open(tpath, "w", newline="", encoding="utf-8") as f:
                 w = csv.DictWriter(f, fieldnames=["qid", "annotator", "category", "checkpoint", "started_at",

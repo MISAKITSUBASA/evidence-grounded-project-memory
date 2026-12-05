@@ -40,13 +40,15 @@ def render(claim: Claim, event: Event, rec: Record) -> str:
 
 
 def relate(client: LLMClient, claim: Claim, event: Event, rec: Record, n: int = 3,
-           temperature: float = 0.7, pool=None) -> tuple[str, float, list[str]]:
+           temperature: float = 0.7, pool=None, model: str | None = None,
+           effort: str | None = None) -> tuple[str, float, list[str]]:
     """``pool`` (a concurrent.futures executor) runs the n samples concurrently; results are identical."""
     msgs = [{"role": "user", "content": render(claim, event, rec)}]
 
     def one(s: int) -> str:
         r = client.complete(msgs, system=SYSTEM, json_schema=SCHEMA, temperature=temperature, seed=s,
-                            max_tokens=1000, tag="relate")
+                            max_tokens=1000 if effort in (None, "low") else 8000, tag="relate", model=model,
+                            effort=effort)
         lab = (r.parsed or {}).get("relation")
         return lab if lab in RELATIONS else "unrelated"
 

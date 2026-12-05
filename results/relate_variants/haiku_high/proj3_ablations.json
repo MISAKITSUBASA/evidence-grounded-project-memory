@@ -1,0 +1,38 @@
+{
+  "project": "proj3",
+  "events": 92,
+  "spent_scope_usd": 14.147011,
+  "variants": {
+    "full": {
+      "events": 92,
+      "conflict_precision": 0.8182,
+      "conflict_recall": 0.9,
+      "supersede_decisions": 4,
+      "incorrect_overwrite_rate": 0.25,
+      "missed_supersede_rate": 0.0,
+      "final_state_accuracy": 1.0,
+      "final_state_entities": 7,
+      "counts": {
+        "conf_tp": 9,
+        "conf_fp": 2,
+        "conf_fn": 1,
+        "sup_total": 4,
+        "sup_wrong": 1,
+        "should_supersede": 3,
+        "missed_supersede": 0,
+        "final_ok": 7,
+        "final_n": 7
+      },
+      "decisions": {
+        "ADD_NEW": 12,
+        "PROMOTE": 11,
+        "ADD_EVIDENCE": 19,
+        "ADD_PROPOSED": 7,
+        "PROMOTED_SUPERSEDE": 3,
+        "SUPERSEDE": 1,
+        "CLOSE_PROPOSED": 2,
+        "FLAG": 1
+      }
+    }
+  }
+}

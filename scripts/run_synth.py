@@ -12,6 +12,8 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 from pmem.embed import embed
 from pmem.llm import LLMClient, load_config, load_dotenv
 from pmem.memory.pipeline import ReconciledMemory
@@ -39,8 +41,13 @@ def main() -> int:
     ap.add_argument("--variants", default="all")
     ap.add_argument("--out", type=Path, default=Path("results/synth"))
     ap.add_argument("--stop-at", type=float, help="lower the budget cap for this run (USD, scope total)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="config override, e.g. relate_model=claude-sonnet-5-5 relate_samples=1 relate_effort=high")
     a = ap.parse_args()
     cfg = load_config()
+    for kv in a.set:
+        k, v = kv.split("=", 1)
+        cfg[k] = yaml.safe_load(v)
     if a.generate:
         projects = generate(a.projects, seed=cfg.get("seed", 0))
         write(projects, OUT)
@@ -69,8 +76,12 @@ def run_project(proj, cfg, a):
         for name, kw in variants():
             if a.variants != "all" and name not in a.variants.split(","):
                 continue
+            kw = dict(kw)
+            if "relate_samples" in cfg:
+                kw["n_samples"] = cfg["relate_samples"]
             m = ReconciledMemory(client, ClaimStream(client), embed_fn=emb, repo=f"synth/{proj}",
-                                 candidate_cap=cfg.get("relate_candidate_cap"), rule_fixes=cfg.get("rule_fixes"), **kw)
+                                 candidate_cap=cfg.get("relate_candidate_cap"), rule_fixes=cfg.get("rule_fixes"),
+                                 relate_model=cfg.get("relate_model"), relate_effort=cfg.get("relate_effort"), **kw)
             for se in events:
                 m.ingest(se.event)
             active = [(r.entity, r.value) for r in m.store.current(("active",))]

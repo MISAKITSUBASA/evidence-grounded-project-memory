@@ -207,6 +207,9 @@ def main(argv=None) -> int:
     ap.add_argument("--effort", default="medium")
     ap.add_argument("--append", action="store_true",
                     help="another round: skip threads used in drafts/<repo>_raw.jsonl, append to the sheet")
+    ap.add_argument("--dev", action="store_true",
+                    help="development set for freeze v2: exclude every thread of the test candidates; write "
+                         "<repo>_dev_candidates.csv and drafts/<repo>_dev_*.jsonl")
     ap.add_argument("--focus", default="", help="extra instruction for the topic step (recorded in the raw output)")
     a = ap.parse_args(argv)
 
@@ -214,8 +217,15 @@ def main(argv=None) -> int:
     seq_of = {e.event_id: e.seq for e in evs}
     excluded = dev_threads(a.repo, evs)
     out_dir = Path("data/questions/drafts")
-    raw_path, rej_path = out_dir / f"{a.repo}_raw.jsonl", out_dir / f"{a.repo}_rejected.jsonl"
-    csv_path = Path(f"data/questions/{a.repo}_candidates.csv")
+    tag = "_dev" if a.dev else ""
+    raw_path, rej_path = out_dir / f"{a.repo}{tag}_raw.jsonl", out_dir / f"{a.repo}{tag}_rejected.jsonl"
+    csv_path = Path(f"data/questions/{a.repo}{tag}_candidates.csv")
+    if a.dev:  # never draft dev questions on a test-set topic
+        test_csv = Path(f"data/questions/{a.repo}_candidates.csv")
+        for r in csv.DictReader(test_csv.open(encoding="utf-8")):
+            excluded |= set(re.findall(r"(?:pr|issue):\d+", r["notes"] + " " + r["evidence_event_ids"]))
+        excluded |= {t for x in map(json.loads, (out_dir / f"{a.repo}_raw.jsonl").read_text().splitlines())
+                     for t in x["threads"]}
     used, n_rows = set(), 0
     if a.append and raw_path.exists():
         used = {t for x in map(json.loads, raw_path.read_text().splitlines()) for t in x["threads"]}
@@ -288,7 +298,7 @@ def main(argv=None) -> int:
             checker = CHECKERS[i % 2]  # row 1, 3, ... QT; row 2, 4, ... MZ
             as_of = win["checkpoints"][q["checkpoint_no"] - 1]["as_of"]
             question = q["question"].strip()
-            w.writerow({"qid": f"{a.repo}-ai-{i + 1:03d}", "annotator": checker,
+            w.writerow({"qid": f"{a.repo}-{'dev' if a.dev else 'ai'}-{i + 1:03d}", "annotator": checker,
                         "checkpoint_no": q["checkpoint_no"], "category": "decision",
                         "question": f"As of {as_of}, {lower_first(nopipe(question))}",
                         "answer": nopipe(q["answer"]), "acceptable": " | ".join(nopipe(x) for x in q["acceptable"]),
@@ -298,7 +308,7 @@ def main(argv=None) -> int:
                         "evidence_event_ids": " | ".join(q["evidence_event_ids"]),
                         "notes": f"[{q['kind']}; threads {' '.join(ths)}] {q['notes']}", "drafted_by": MODEL,
                         "keep": "", "checker": checker, "fix_notes": ""})
-    print(f"{len(rows)} candidates -> data/questions/{a.repo}_candidates.csv; {len(rejected)} rejected; "
+    print(f"{len(rows)} candidates -> {csv_path}; {len(rejected)} rejected; "
           f"running total ${llm.spent():.2f}")
     return 0
 

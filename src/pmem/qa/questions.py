@@ -27,7 +27,7 @@ class Question(BaseModel):
     previous_answers: list[PreviousAnswer] = Field(default_factory=list)
     answer_changed: bool
     evidence_event_ids: list[str] = Field(default_factory=list)
-    label_source: Literal["auto_git", "manual", "ai_drafted_human_verified"]
+    label_source: Literal["auto_git", "manual", "ai_drafted_human_verified", "ai_drafted_dev"]
     annotator: str | None = None
     second_annotator: str | None = None
     template: str | None = None  # auto questions: which generator produced it

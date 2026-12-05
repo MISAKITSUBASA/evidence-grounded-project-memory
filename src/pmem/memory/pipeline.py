@@ -50,6 +50,12 @@ def pr_of(e: Event) -> str | None:
     return None
 
 
+TIMELINE_HEADER = ("Memory records, grouped by entity. An entity with several records is shown as a history, oldest "
+                   "first, each with its status at the question time (the CURRENT one is project state now; "
+                   "SUPERSEDED, REJECTED PROPOSAL and PROPOSED ones are not). Each record ends with [events: ...], the "
+                   "event_ids that support it. Cite only those event_ids.")
+
+
 @dataclass
 class Pending:
     old_id: str
@@ -79,7 +85,8 @@ class ReconciledMemory:
                  n_samples: int = 3, rule_mode: str = "rules", verify_evidence: bool = True, budget_tokens: int = 2000,
                  store: MemoryStore | None = None, repo: str = "", verify_scope: str = "event",
                  lookup: MetadataLookup | None = None, name: str | None = None, workers: int = 1,
-                 candidate_cap: int | None = None, rule_fixes=("F1", "F2", "F3", "F4")):
+                 candidate_cap: int | None = None, rule_fixes=("F1", "F2", "F3", "F4"), render_mode: str = "flat",
+                 relate_model: str | None = None, relate_effort: str | None = None):
         self.client = client
         self.stream = stream or ClaimStream(client)
         self.embed_fn, self.tau, self.n, self.rule_mode = embed_fn, tau, n_samples, rule_mode
@@ -87,6 +94,8 @@ class ReconciledMemory:
         self.verify_scope, self.lookup = verify_scope, lookup
         self.candidate_cap = candidate_cap
         self.fixes = set(rule_fixes or ())
+        self.relate_model, self.relate_effort = relate_model, relate_effort  # None: the config's model / effort
+        self.render_mode = render_mode  # "flat" (v1): one line per record; "timeline" (v2): one block per entity
         self.ev_pr: dict[str, str | None] = {}  # event_id -> PR number (PR events and commits of merged PRs)
         self.ev_kind: dict[str, str] = {}
         self.cap_stats = {"claims_with_candidates": 0, "claims_capped": 0}
@@ -189,10 +198,12 @@ class ReconciledMemory:
             return
         scored = []
         if self.pool is not None:
-            results = list(self.pool.map(lambda rec: relate(self.client, c, e, rec, n=self.n, pool=self.sample_pool),
+            results = list(self.pool.map(lambda rec: relate(self.client, c, e, rec, n=self.n, pool=self.sample_pool,
+                                                            model=self.relate_model, effort=self.relate_effort),
                                          cands))
         else:
-            results = [relate(self.client, c, e, rec, n=self.n) for rec in cands]
+            results = [relate(self.client, c, e, rec, n=self.n, model=self.relate_model, effort=self.relate_effort)
+                       for rec in cands]
         for rec, (lab, agr, _) in zip(cands, results):
             scored.append((PRIORITY[lab], -agr, rec.created_seq, lab, agr, rec))
         scored.sort(key=lambda t: t[:3])
@@ -225,6 +236,8 @@ class ReconciledMemory:
     # ------------------------------------------------------------------ query
 
     def context_for(self, question: str, as_of: str) -> ContextBundle:
+        if self.render_mode == "timeline":
+            return self._timeline_context(question, as_of)
         vis = self.store.as_of(as_of)
         latest_sup: dict[tuple[str, str], tuple[Record, str]] = {}
         items, recs, shown = [], [], []  # shown: the event ids printed for each item
@@ -268,12 +281,62 @@ class ReconciledMemory:
         return ContextBundle(text, ids, est_tokens(text))
 
 
+    # ------------------------------------------------------------------ query, v2 rendering
+    TIMELINE_MAX = 6  # records shown per entity (the newest ones)
+
+    def _timeline_context(self, question: str, as_of: str) -> ContextBundle:
+        """v2: records grouped by entity key and listed oldest -> newest with their status at ``as_of``, so a change
+        reads as a history (proposed -> superseded -> current) instead of loose lines. Single-record entities render
+        as one line, as in v1."""
+        by_ent: dict[str, list[tuple[Record, str]]] = {}
+        for r, st in self.store.as_of(as_of):
+            if st == "superseded" and r.valid_to is not None and r.valid_to > as_of:
+                continue
+            by_ent.setdefault(r.entity, []).append((r, st))
+        items, shown = [], []
+        for ent, rs in by_ent.items():
+            rs.sort(key=lambda x: (x[0].valid_from, x[0].created_seq))
+            rs = rs[-self.TIMELINE_MAX:]
+            lines, ids = [], []
+            for r, st in rs:
+                ev = shown_ev(r)
+                if st == "superseded" and r.superseded_by is None:
+                    label = f"REJECTED PROPOSAL (PR #{closing_pr(r)} closed without merging {r.valid_to})"
+                    ev = r.evidence[-3:]
+                elif st == "superseded":
+                    label = f"SUPERSEDED at {r.valid_to}"
+                else:
+                    label = {"active": "CURRENT", "proposed": "PROPOSED, not merged",
+                             "flagged": "UNRESOLVED CONFLICT"}.get(st, st.upper())
+                lines.append(f"{r.valid_from} [{label}] {r.attribute}: {r.value} ({r.rtype}) [events: {', '.join(ev)}]")
+                ids += ev
+            key = f"{ent} " + " ".join(f"{r.attribute} {r.value}" for r, _ in rs)
+            if len(lines) == 1:
+                text = f"- {ent} / {lines[0]}"
+            else:
+                text = f"- {ent} (history, oldest first):\n" + "\n".join(f"    {i}. {l}" for i, l in enumerate(lines, 1))
+            items.append((key, text))
+            shown.append(list(dict.fromkeys(ids)))
+        idx = rank(question, items, self.budget, self.embed_fn)
+        text = "\n".join(items[i][1] for i in idx)
+        if text:
+            text = f"{TIMELINE_HEADER}\n{text}"
+        ids = list(dict.fromkeys(eid for i in idx for eid in shown[i]))
+        if self.lookup is not None:
+            facts, fact_ids = self.lookup.render(question, as_of)
+            if facts:
+                text = f"{facts}\n\n{text}" if text else facts
+                ids = list(dict.fromkeys(fact_ids + ids))
+        return ContextBundle(text, ids, est_tokens(text))
+
 def make_full_system(client: LLMClient, cfg: dict, embed_fn, *, use_lookup: bool = True, name_status=None,
                      name: str | None = None, workers: int = 1, rule_fixes=None,
-                     rule_mode: str = "rules") -> ReconciledMemory:
+                     rule_mode: str = "rules", render_mode: str | None = None) -> ReconciledMemory:
     return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"],
                             verify_scope=cfg.get("verify_scope", "event"),
                             lookup=MetadataLookup(name_status) if use_lookup else None, name=name, workers=workers,
                             candidate_cap=cfg.get("relate_candidate_cap"),
                             rule_fixes=cfg.get("rule_fixes", ["F1", "F2", "F3", "F4"]) if rule_fixes is None else rule_fixes,
-                            rule_mode=rule_mode)
+                            rule_mode=rule_mode, render_mode=render_mode or cfg.get("render_mode", "flat"),
+                            n_samples=cfg.get("relate_samples", 3), relate_model=cfg.get("relate_model"),
+                            relate_effort=cfg.get("relate_effort"))

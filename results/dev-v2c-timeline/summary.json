@@ -1,0 +1,380 @@
+{
+  "5_reconciled": {
+    "n": 47,
+    "accuracy": 0.5532,
+    "abstain_rate": 0.383,
+    "stale_rate_on_changed": 0.0238,
+    "accuracy_changed": 0.5238,
+    "accuracy_unchanged": 0.8,
+    "n_changed": 42,
+    "accuracy_by_category": {
+      "decision": 0.5455,
+      "impl_status": 0.6667
+    },
+    "attribution_accuracy": null,
+    "answer_input_tokens": 114209,
+    "answer_output_tokens": 6458,
+    "mean_context_tokens_est": 2136.1,
+    "truncated_contexts": 0,
+    "cited_valid_share": 1.0,
+    "citations_raw": 82,
+    "invalid_citation_rate_raw": 0.0,
+    "citation_dropped_rate": 0.0,
+    "citations_normalized": 0,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.01465,
+    "cumulative_tokens_by_checkpoint": [
+      {
+        "seq": 1268,
+        "as_of": "2026-01-24T02:23:48Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 1037636,
+        "update_output_tokens": 30073,
+        "update_calls": 1339,
+        "query_input_tokens": 2383,
+        "query_output_tokens": 30,
+        "query_calls": 1
+      },
+      {
+        "seq": 1320,
+        "as_of": "2026-01-25T21:37:50Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 1605616,
+        "update_output_tokens": 45509,
+        "update_calls": 2068,
+        "query_input_tokens": 4756,
+        "query_output_tokens": 146,
+        "query_calls": 2
+      },
+      {
+        "seq": 1514,
+        "as_of": "2026-01-31T18:32:22Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 3202762,
+        "update_output_tokens": 87597,
+        "update_calls": 4039,
+        "query_input_tokens": 7127,
+        "query_output_tokens": 234,
+        "query_calls": 3
+      },
+      {
+        "seq": 1615,
+        "as_of": "2026-02-04T22:33:10Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 4024578,
+        "update_output_tokens": 107971,
+        "update_calls": 4962,
+        "query_input_tokens": 9584,
+        "query_output_tokens": 737,
+        "query_calls": 4
+      },
+      {
+        "seq": 1806,
+        "as_of": "2026-02-10T19:31:53Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 5757472,
+        "update_output_tokens": 156917,
+        "update_calls": 7096,
+        "query_input_tokens": 11952,
+        "query_output_tokens": 826,
+        "query_calls": 5
+      },
+      {
+        "seq": 1881,
+        "as_of": "2026-02-12T21:48:31Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 6579060,
+        "update_output_tokens": 176929,
+        "update_calls": 8009,
+        "query_input_tokens": 14397,
+        "query_output_tokens": 952,
+        "query_calls": 6
+      },
+      {
+        "seq": 2054,
+        "as_of": "2026-02-18T11:49:30Z",
+        "questions_at_checkpoint": 9,
+        "update_input_tokens": 8547094,
+        "update_output_tokens": 230717,
+        "update_calls": 10359,
+        "query_input_tokens": 36207,
+        "query_output_tokens": 1702,
+        "query_calls": 15
+      },
+      {
+        "seq": 2929,
+        "as_of": "2026-03-16T13:06:14Z",
+        "questions_at_checkpoint": 11,
+        "update_input_tokens": 19298729,
+        "update_output_tokens": 522617,
+        "update_calls": 22628,
+        "query_input_tokens": 62572,
+        "query_output_tokens": 3297,
+        "query_calls": 26
+      },
+      {
+        "seq": 3804,
+        "as_of": "2026-05-01T00:56:52Z",
+        "questions_at_checkpoint": 5,
+        "update_input_tokens": 32054178,
+        "update_output_tokens": 865136,
+        "update_calls": 36520,
+        "query_input_tokens": 74950,
+        "query_output_tokens": 3838,
+        "query_calls": 31
+      },
+      {
+        "seq": 4679,
+        "as_of": "2026-06-03T12:28:49Z",
+        "questions_at_checkpoint": 16,
+        "update_input_tokens": 45646618,
+        "update_output_tokens": 1242678,
+        "update_calls": 51614,
+        "query_input_tokens": 114209,
+        "query_output_tokens": 6458,
+        "query_calls": 47
+      }
+    ],
+    "relate_candidate_cap": {
+      "cap": 5,
+      "claims_with_candidates": 3008,
+      "claims_capped": 1566
+    },
+    "extract_tokens_in_out_incl_cache": [
+      11404873,
+      495160
+    ],
+    "extract_key_cap": {
+      "cap": 200,
+      "events_capped": 1676,
+      "final_keys": 350
+    },
+    "llm_usage_by_tag": {
+      "answer:5_reconciled": {
+        "calls": 47,
+        "billed_usd": 0.01465,
+        "token_cost_usd": 0.01465,
+        "input_tokens": 114209,
+        "output_tokens": 6458
+      },
+      "extract": {
+        "calls": 3500,
+        "billed_usd": 0,
+        "token_cost_usd": 1.388067,
+        "input_tokens": 11404873,
+        "output_tokens": 495160
+      },
+      "judge": {
+        "calls": 31,
+        "billed_usd": 0.002147,
+        "token_cost_usd": 0.002276,
+        "input_tokens": 21019,
+        "output_tokens": 348
+      },
+      "relate": {
+        "calls": 45054,
+        "billed_usd": 0,
+        "token_cost_usd": 3.421108,
+        "input_tokens": 30618210,
+        "output_tokens": 718573
+      },
+      "verify": {
+        "calls": 3060,
+        "billed_usd": 0,
+        "token_cost_usd": 0.376826,
+        "input_tokens": 3623535,
+        "output_tokens": 28945
+      }
+    }
+  },
+  "5R_reconciled_rag": {
+    "n": 47,
+    "accuracy": 0.5957,
+    "abstain_rate": 0.2128,
+    "stale_rate_on_changed": 0.1429,
+    "accuracy_changed": 0.619,
+    "accuracy_unchanged": 0.4,
+    "n_changed": 42,
+    "accuracy_by_category": {
+      "decision": 0.6136,
+      "impl_status": 0.3333
+    },
+    "attribution_accuracy": null,
+    "answer_input_tokens": 106921,
+    "answer_output_tokens": 10846,
+    "mean_context_tokens_est": 2044.2,
+    "truncated_contexts": 0,
+    "cited_valid_share": 1.0,
+    "citations_raw": 102,
+    "invalid_citation_rate_raw": 0.0098,
+    "citation_dropped_rate": 0.0098,
+    "citations_normalized": 0,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.016115,
+    "cumulative_tokens_by_checkpoint": [
+      {
+        "seq": 1268,
+        "as_of": "2026-01-24T02:23:48Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 1037636,
+        "update_output_tokens": 30073,
+        "update_calls": 1339,
+        "query_input_tokens": 2059,
+        "query_output_tokens": 30,
+        "query_calls": 1
+      },
+      {
+        "seq": 1320,
+        "as_of": "2026-01-25T21:37:50Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 1605616,
+        "update_output_tokens": 45509,
+        "update_calls": 2068,
+        "query_input_tokens": 4235,
+        "query_output_tokens": 142,
+        "query_calls": 2
+      },
+      {
+        "seq": 1514,
+        "as_of": "2026-01-31T18:32:22Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 3202762,
+        "update_output_tokens": 87597,
+        "update_calls": 4039,
+        "query_input_tokens": 6559,
+        "query_output_tokens": 235,
+        "query_calls": 3
+      },
+      {
+        "seq": 1615,
+        "as_of": "2026-02-04T22:33:10Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 4024578,
+        "update_output_tokens": 107971,
+        "update_calls": 4962,
+        "query_input_tokens": 8956,
+        "query_output_tokens": 785,
+        "query_calls": 4
+      },
+      {
+        "seq": 1806,
+        "as_of": "2026-02-10T19:31:53Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 5757472,
+        "update_output_tokens": 156917,
+        "update_calls": 7096,
+        "query_input_tokens": 11131,
+        "query_output_tokens": 892,
+        "query_calls": 5
+      },
+      {
+        "seq": 1881,
+        "as_of": "2026-02-12T21:48:31Z",
+        "questions_at_checkpoint": 1,
+        "update_input_tokens": 6579060,
+        "update_output_tokens": 176929,
+        "update_calls": 8009,
+        "query_input_tokens": 13453,
+        "query_output_tokens": 987,
+        "query_calls": 6
+      },
+      {
+        "seq": 2054,
+        "as_of": "2026-02-18T11:49:30Z",
+        "questions_at_checkpoint": 9,
+        "update_input_tokens": 8547094,
+        "update_output_tokens": 230717,
+        "update_calls": 10359,
+        "query_input_tokens": 34135,
+        "query_output_tokens": 1919,
+        "query_calls": 15
+      },
+      {
+        "seq": 2929,
+        "as_of": "2026-03-16T13:06:14Z",
+        "questions_at_checkpoint": 11,
+        "update_input_tokens": 19298729,
+        "update_output_tokens": 522617,
+        "update_calls": 22628,
+        "query_input_tokens": 58538,
+        "query_output_tokens": 4984,
+        "query_calls": 26
+      },
+      {
+        "seq": 3804,
+        "as_of": "2026-05-01T00:56:52Z",
+        "questions_at_checkpoint": 5,
+        "update_input_tokens": 32054178,
+        "update_output_tokens": 865136,
+        "update_calls": 36520,
+        "query_input_tokens": 70179,
+        "query_output_tokens": 6224,
+        "query_calls": 31
+      },
+      {
+        "seq": 4679,
+        "as_of": "2026-06-03T12:28:49Z",
+        "questions_at_checkpoint": 16,
+        "update_input_tokens": 45646618,
+        "update_output_tokens": 1242678,
+        "update_calls": 51614,
+        "query_input_tokens": 106921,
+        "query_output_tokens": 10846,
+        "query_calls": 47
+      }
+    ],
+    "relate_candidate_cap": {
+      "cap": 5,
+      "claims_with_candidates": 3008,
+      "claims_capped": 1566
+    },
+    "extract_tokens_in_out_incl_cache": [
+      11404873,
+      495160
+    ],
+    "extract_key_cap": {
+      "cap": 200,
+      "events_capped": 1676,
+      "final_keys": 350
+    },
+    "llm_usage_by_tag": {
+      "answer:5R_reconciled_rag": {
+        "calls": 47,
+        "billed_usd": 0.016115,
+        "token_cost_usd": 0.016115,
+        "input_tokens": 106921,
+        "output_tokens": 10846
+      },
+      "extract": {
+        "calls": 3500,
+        "billed_usd": 0,
+        "token_cost_usd": 1.388067,
+        "input_tokens": 11404873,
+        "output_tokens": 495160
+      },
+      "judge": {
+        "calls": 36,
+        "billed_usd": 0.002551,
+        "token_cost_usd": 0.002696,
+        "input_tokens": 24951,
+        "output_tokens": 402
+      },
+      "relate": {
+        "calls": 45054,
+        "billed_usd": 0,
+        "token_cost_usd": 3.421108,
+        "input_tokens": 30618210,
+        "output_tokens": 718573
+      },
+      "verify": {
+        "calls": 3060,
+        "billed_usd": 0,
+        "token_cost_usd": 0.376826,
+        "input_tokens": 3623535,
+        "output_tokens": 28945
+      }
+    }
+  }
+}

@@ -100,6 +100,8 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0, help="answer-stage seed (a new seed = new answers, not cache hits)")
     ap.add_argument("--workers", type=int, default=1, help="config 5: concurrent verify/relate calls")
     ap.add_argument("--verify-scope", choices=["event", "span"], help="override verify_scope from the config")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
+                    help="override a top-level config value for this run (YAML value), e.g. render_mode=timeline")
     a = ap.parse_args()
     if a.window != "pilot" and not a.allow_large:
         print("refusing: non-pilot windows need --allow-large (get the members' go-ahead first)", file=sys.stderr)
@@ -112,6 +114,9 @@ def main() -> int:
         cfg["rule_fixes"] = [f for f in a.rule_fixes.split(",") if f]
     if a.verify_scope:
         cfg["verify_scope"] = a.verify_scope
+    for kv in a.set:
+        k, v = kv.split("=", 1)
+        cfg[k] = yaml.safe_load(v)
     rc = next(r for r in yaml.safe_load(Path("configs/repos.yaml").read_text())["repos"] if r["id"] == a.repo)
     w = rc[a.window]
     store = EventStore(Path("data/events") / f"{a.repo}.sqlite")

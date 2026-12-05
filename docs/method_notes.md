@@ -222,3 +222,42 @@ questions and the synthetic data. None of it came from the hand-written question
   would re-bill relate and extraction: about $3–4 per python-sdk replay.
 - Spend so far is $11.67 of a $12 stop line. The 3-seed plan needs the budget raise the members asked for, confirmed by
   Qian directly; see the session report.
+
+## 13. Improvement round "freeze v2" (2026-12-05): no change survived
+
+The members approved one improvement round, with a deadline of 12/7, driven by the error analysis. Each change was
+measured on a **development set** and kept only if it clearly helped. No configuration was run on the test questions
+(AI-drafted candidates, hand-written questions) during this round.
+
+**Development set:**
+- 41 decision questions in `data/questions/python-sdk_dev.jsonl`: 42 drafted from raw events by
+  `scripts/draft_questions.py --dev` (claude-sonnet-5-5), 1 rejected and 5 fixed. They are on threads disjoint from
+  every test candidate and from the dev case studies. They were checked against the raw events by the coding agent,
+  not by the members (`label_source: ai_drafted_dev`).
+- The 6 case-study questions (`python-sdk_cases_dev.jsonl`).
+- The 6 synthetic projects with exact gold labels.
+- Drafting the dev set cost $0.89.
+
+**v1 baseline on the 41 dev decision questions** (`results/dev-v1`, auto-judged): 3L 21 correct, 5 22, 5R 26. Of
+config 5's 19 misses, 18 have a gold evidence event in the answer context. The record either lacks the specific detail
+(a technique proposed in a review comment, the stated reason a PR was closed) or holds it only as a superseded or
+proposed record.
+
+| change | what was tried | dev-set effect | decision |
+|---|---|---|---|
+| (c) timeline rendering | `render_mode: timeline`: records grouped by entity, oldest first, with their status at the question time | 5: 22 → 21 (2 gained, 3 lost, more abstentions); 5R: 26 → 24 (more stale answers) | off (`render_mode: flat`) |
+| (b) relate model, Haiku effort high | `relate_effort: high`, 6 synthetic projects | incorrect overwrite 0.175 (7/40) → 0.194 (7/36); final state 0.89 → 0.81; conflict P/R same | not kept |
+| (b) relate model, Sonnet, 1 sample | `relate_model: claude-sonnet-5-5`, `relate_samples: 1`, effort low | overwrite 0.175 → 0.182 (6/33); final state 0.89 → 0.84; conflict P 0.79 → 0.80 | not kept |
+| (a) record consolidation | not built | offline check on the frozen python-sdk run: the most similar same-entity record pairs (cosine ≥ 0.9) are mostly the old and new states of one fact (e.g. "AuthorizationErrorCode is missing 'invalid_target'" vs "invalid_target added", 0.93). Grouping by similarity would supersede the new fact. A safe version needs extra relate calls against every same-entity record, which F4 already does within the 5 candidates. | dropped |
+| (d) entity-key hygiene | not built | changing the extraction prompt invalidates the extraction cache: a full python-sdk re-extraction plus verification and relate is about $15 | dropped (cost) |
+
+**Result: freeze v2 = v1.** The system at `eval-freeze` is unchanged. The new switches (`render_mode`, `relate_model`,
+`relate_effort`, `relate_samples`) default to the frozen behaviour, and with the defaults the cache keys are identical.
+The test set therefore runs once on the frozen system; there is no separate v2 run.
+
+- **Cost of the round:** $2.33 (dev drafting $0.89, synthetic relate variants $1.32, dev answers $0.12).
+- **Caveats:**
+  - The dev set is small (41 questions), and one run per variant gives differences of 1–2 questions, within noise.
+  - The synthetic projects have clean entity keys, so they cannot show a relate model fixing key reuse.
+  - The null result is what the report should state: in our setting, neither more thinking nor a 20× more expensive
+    model for relation labels, nor a history view at answer time, improved decisions or answers.
