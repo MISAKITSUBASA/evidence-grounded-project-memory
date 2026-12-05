@@ -1,0 +1,62 @@
+{
+  "run_id": "litestar-pilot-cfg5A",
+  "repo": "litestar-org/litestar",
+  "git_sha": "682bdafd0344049f4987c8b0630e6b2c4288dcf7",
+  "started": "2026-12-05T01:44:19.001393+00:00",
+  "configs": [
+    "5A_reconciled_llm_only"
+  ],
+  "n_events": 100,
+  "n_questions": 77,
+  "event_seq_range": [
+    1322,
+    1421
+  ],
+  "config": {
+    "llm": {
+      "model": "claude-haiku-5-5",
+      "budget_usd": 18.0,
+      "budget_scope": "pilot",
+      "effort": "low",
+      "cache_path": "data/cache/llm.sqlite",
+      "no_sampling_params": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ]
+    },
+    "pricing": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "long_context_threshold": 100000,
+        "input_long": 0.5,
+        "output_long": 2.5,
+        "cache_read": 0.01,
+        "cache_write_5m": 0.125,
+        "cache_read_long": 0.05,
+        "cache_write_5m_long": 0.625
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0
+      }
+    },
+    "tau": 0.6667,
+    "retrieval_top_k": 8,
+    "context_budget_tokens": 2000,
+    "full_context_max_tokens": 80000,
+    "chunk_tokens": 400,
+    "extract_key_cap": 200,
+    "relate_candidate_cap": 5,
+    "rule_fixes": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "verify_scope": "event",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "seed": 0,
+    "answer_seed": 0
+  }
+}

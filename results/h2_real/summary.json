@@ -1,0 +1,107 @@
+{
+ "litestar": {
+  "frozen_run": "results/litestar-fixes-F1F2F3F4",
+  "replay": {
+   "rules": {
+    "SUPERSEDE": 10,
+    "FLAG": 2,
+    "ADD_PROPOSED": 10,
+    "ADD_NEW": 27,
+    "ADD_EVIDENCE": 58,
+    "decision_points": 130
+   },
+   "llm_only": {
+    "SUPERSEDE": 9,
+    "FLAG": 6,
+    "ADD_PROPOSED": 0,
+    "ADD_NEW": 30,
+    "ADD_EVIDENCE": 60,
+    "decision_points": 123
+   },
+   "llm_only_run": "results/litestar-pilot-cfg5A",
+   "accuracy_auto": {
+    "rules": 0.9091,
+    "llm_only": 0.8961
+   }
+  },
+  "counterfactual": {
+   "decision_points_with_relation": 106,
+   "rules": {
+    "SUPERSEDE": 10,
+    "FLAG": 2,
+    "ADD_PROPOSED": 10,
+    "ADD_NEW": 26,
+    "ADD_EVIDENCE": 58
+   },
+   "llm_only": {
+    "SUPERSEDE": 16,
+    "FLAG": 8,
+    "ADD_NEW": 26,
+    "ADD_EVIDENCE": 56
+   },
+   "both_supersede": 9,
+   "llm_only_only_supersede": 7,
+   "llm_only_only_supersede_by_rule_decision": {
+    "ADD_PROPOSED:not_merged": 5,
+    "ADD_EVIDENCE:same_source": 1,
+    "FLAG:lower_authority,low_confidence": 1
+   },
+   "rules_only_supersede (relation contradicts)": 1
+  }
+ },
+ "python-sdk": {
+  "frozen_run": "results/python-sdk-auto-v4",
+  "replay": {
+   "rules": {
+    "SUPERSEDE": 175,
+    "FLAG": 64,
+    "ADD_PROPOSED": 1077,
+    "ADD_NEW": 799,
+    "ADD_EVIDENCE": 985,
+    "decision_points": 4207
+   }
+  },
+  "counterfactual": {
+   "decision_points_with_relation": 3099,
+   "rules": {
+    "SUPERSEDE": 175,
+    "FLAG": 64,
+    "ADD_PROPOSED": 1077,
+    "ADD_NEW": 798,
+    "ADD_EVIDENCE": 985
+   },
+   "llm_only": {
+    "SUPERSEDE": 848,
+    "FLAG": 540,
+    "ADD_NEW": 747,
+    "ADD_EVIDENCE": 964
+   },
+   "both_supersede": 141,
+   "llm_only_only_supersede": 707,
+   "llm_only_only_supersede_by_rule_decision": {
+    "ADD_PROPOSED:not_merged": 621,
+    "ADD_NEW:other_pr_proposal": 40,
+    "FLAG:lower_authority": 22,
+    "ADD_EVIDENCE:same_source": 11,
+    "FLAG:low_confidence": 11,
+    "FLAG:lower_authority,low_confidence": 2
+   },
+   "rules_only_supersede (relation contradicts)": 34
+  },
+  "sheet": {
+   "rows": 70,
+   "by_stratum": {
+    "rule_flag": 20,
+    "llm_only_supersede": 20,
+    "rule_supersede": 30
+   },
+   "stratum_sizes": {
+    "rule_supersede": 175,
+    "rule_flag": 64,
+    "llm_only_supersede": 707
+   },
+   "sheet": "data/pilot/python-sdk/decision_check.csv",
+   "key": "data/pilot/python-sdk/decision_check_key.csv"
+  }
+ }
+}

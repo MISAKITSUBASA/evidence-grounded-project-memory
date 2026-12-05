@@ -177,7 +177,7 @@ git add data/questions/*_candidates.csv && git commit -m "Verify AI-drafted ques
 |---|---|---|---|
 | `data/pilot/litestar/verifier_spotcheck.csv` | 54 | 读 `claim` 和 `event_id` 对应的事件，判断这个事件是否真的支持这条 claim。`new_verdict` 是系统现在的判断，看它判得对不对 | `human_ok`（Y 表示系统判对了） |
 | `data/pilot/litestar/claims_entity_check.csv` | 30 | 系统给 claim 起的实体名 `entity`，是否和已有的条目指同一个东西 | `entity_key_ok(Y/N)`，不对时填 `suggested_key`，再填 `checker` |
-| 决策核对表 | 60 | 新信息"取代"旧信息、或被标"存疑"的决定，到底对不对 | 还没生成：现在 litestar 只有 6 条，会从 python-sdk 抽 30 条"取代"、30 条"存疑"补齐，生成后再通知 |
+| `data/pilot/python-sdk/decision_check.csv` | 70 | 读新事件（`event_id`）和旧条目（`old_record`、`old_value` 及其证据事件），判断新 claim 和旧条目是什么关系。表里**故意不写**是哪个系统、做了什么决定，免得影响判断 | `relation_human`：`replaces`（新的确实取代旧的）、`conflict`（真有矛盾，但不能直接取代）、`consistent`（说的是同一件事）、`unrelated`（不是同一件事）、`unclear`（判断不了） |
 
 ---
 

@@ -31,7 +31,8 @@ from pmem.qa.questions import load
 
 NAMES = {"0": "0_no_memory", "1": "1_full_context", "1u": "1_full_context_uncapped", "2": "2_rolling_summary", "3": "3_rag",
          "3L": "3L_rag_lookup", "4": "4_append_only", "5": "5_reconciled", "5n": "5_reconciled_nolookup",
-         "5R": "5R_reconciled_rag"}
+         "5R": "5R_reconciled_rag",
+         "5A": "5A_reconciled_llm_only"}
 
 
 def make_systems(names, client, cfg, name_status=None, workers=1):
@@ -75,6 +76,9 @@ def make_systems(names, client, cfg, name_status=None, workers=1):
         table["5R"] = five_r
         table["5n"] = lambda: make_full_system(client, cfg, emb, use_lookup=False, name="5_reconciled_nolookup",
                                                workers=workers)
+        # ablation A on real data: same pipeline, the update decision taken from the relation label alone
+        table["5A"] = lambda: make_full_system(client, cfg, emb, name_status=name_status, workers=workers,
+                                               name="5A_reconciled_llm_only", rule_mode="llm_only")
     except ImportError:
         pass
     return {NAMES[n]: table[n] for n in names}

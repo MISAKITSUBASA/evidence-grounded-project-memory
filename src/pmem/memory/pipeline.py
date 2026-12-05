@@ -269,9 +269,11 @@ class ReconciledMemory:
 
 
 def make_full_system(client: LLMClient, cfg: dict, embed_fn, *, use_lookup: bool = True, name_status=None,
-                     name: str | None = None, workers: int = 1, rule_fixes=None) -> ReconciledMemory:
+                     name: str | None = None, workers: int = 1, rule_fixes=None,
+                     rule_mode: str = "rules") -> ReconciledMemory:
     return ReconciledMemory(client, embed_fn=embed_fn, tau=cfg.get("tau", 2 / 3), budget_tokens=cfg["context_budget_tokens"],
                             verify_scope=cfg.get("verify_scope", "event"),
                             lookup=MetadataLookup(name_status) if use_lookup else None, name=name, workers=workers,
                             candidate_cap=cfg.get("relate_candidate_cap"),
-                            rule_fixes=cfg.get("rule_fixes", ["F1", "F2", "F3", "F4"]) if rule_fixes is None else rule_fixes)
+                            rule_fixes=cfg.get("rule_fixes", ["F1", "F2", "F3", "F4"]) if rule_fixes is None else rule_fixes,
+                            rule_mode=rule_mode)
