@@ -10,7 +10,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONPATH=scripts:src HF_HUB_OFFLINE="${HF_HUB_OFFLINE:-1}"
 PY=.venv/bin/python
-STOP="${STOP:-18}"
+STOP="${STOP:-30}"
 
 # 1. auto-labelled questions (git-derived, no LLM)
 $PY scripts/gen_questions.py litestar --pilot

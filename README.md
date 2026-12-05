@@ -77,7 +77,7 @@ PYTHONPATH=scripts:src .venv/bin/python scripts/final_eval.py --dry-run
 ```
 
 ```bash
-PYTHONPATH=scripts:src .venv/bin/python scripts/final_eval.py --stop-at 18
+PYTHONPATH=scripts:src .venv/bin/python scripts/final_eval.py --stop-at 30
 ```
 
 ```bash

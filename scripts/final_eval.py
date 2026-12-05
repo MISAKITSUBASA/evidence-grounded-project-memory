@@ -75,7 +75,7 @@ def main(argv=None) -> int:
     ap.add_argument("--repos", default="litestar,python-sdk")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--expect-new", type=int, default=60, help="dry run: new questions per repo if none exist yet")
-    ap.add_argument("--stop-at", type=float, default=18.0)
+    ap.add_argument("--stop-at", type=float, default=30.0)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--scoring-sheet", action="store_true")
     a = ap.parse_args(argv)
