@@ -1,9 +1,9 @@
 qid,annotator,checkpoint_no,category,question,answer,acceptable,answer_changed,previous_answer,changed_by_event,evidence_event_ids,started_at,finished_at,minutes,second_annotator,second_answer,agree,notes
-litestar-001,QT,,,,,,,,,,,,,,,,
-litestar-002,QT,,,,,,,,,,,,,,,,
-litestar-003,QT,,,,,,,,,,,,,,,,
-litestar-004,QT,,,,,,,,,,,,,,,,
-litestar-005,QT,,,,,,,,,,,,,,,,
+litestar-001,QT,1,decision,"As of 2026-05-11T21:05:27Z, what permission split has been adopted in the docs-preview workflow between job-level permissions and the GitHub App token?","Job level: actions: read, contents: read, pull-requests: write; contents write is requested only through the App token (permission-contents: write)",contents write moved to the App token and issues: write removed,Y,"Job-level permissions included issues: write, pull-requests: write, and contents: write.",pr:4737:merged,pr:4737:review:4259787075 | pr:4737:merged | commit:f2e191940bb5,,,7,,,,
+litestar-002,QT,2,decision,"As of 2026-05-17T12:49:12Z, how has the project simplified test_recursive_schema_generation following the removal of Python 3.9/3.10 support?","A top-level MODULE_CONTENT constant replaces the parametrized fixture, and the Python-version skip is removed",MODULE_CONTENT constant with no Python-version skip,Y,"The test used @pytest.mark.parametrize, the py_310_module_content fixture, and a skip condition for Python versions below 3.10.",pr:4778:merged,pr:4778:opened | pr:4778:review:4300168061 | pr:4778:merged | commit:11e9731f0158,,,7,,,,
+litestar-003,QT,2,impl_status,"As of 2026-05-17T12:49:12Z, is the combined fix for exception-status reporting in PrometheusMiddleware and missing exception-response logs in LoggingMiddleware implemented on main?",Not yet; the combined fix is still pending in unmerged PR #4769,"pending in #4769, not merged",N,,,pr:4769:opened,,,6,,,,No merge or review events recorded for PR #4769 through CP2.
+litestar-004,QT,1,workflow,"As of 2026-05-11T21:05:27Z, should contributors manually create changelog entries for pull requests targeting the v2 branch?",No manual changelog entries for PRs targeting v2,v2 PRs should not add changelog entries by hand,N,,,pr:4758:review_comment:3221968793 | pr:4759:review_comment:3221978228,,,5,,,,
+litestar-005,QT,1,attribution,"As of 2026-05-11T21:05:27Z, whose audit identified the private-symbol dependency that requires the MiniJinja deprecation shim to forward _transform_state, and where was that dependency found?","xronocode, in the #4754 audit: a lazy import of _transform_state in litestar/plugins/flash.py",,N,,,pr:4760:opened | issue:4761:opened,,,5,,,,
 litestar-006,QT,,,,,,,,,,,,,,,,
 litestar-007,QT,,,,,,,,,,,,,,,,
 litestar-008,QT,,,,,,,,,,,,,,,,
