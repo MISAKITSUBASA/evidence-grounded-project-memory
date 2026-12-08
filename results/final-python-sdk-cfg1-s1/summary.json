@@ -1,0 +1,92 @@
+{
+  "1_full_context": {
+    "n": 134,
+    "accuracy": 0.0373,
+    "abstain_rate": 0.9627,
+    "stale_rate_on_changed": 0.0,
+    "accuracy_changed": 0.0286,
+    "accuracy_unchanged": 0.069,
+    "n_changed": 105,
+    "accuracy_by_category": {
+      "attribution": 0.0,
+      "decision": 0.1042,
+      "impl_status": 0.0,
+      "workflow": 0.0
+    },
+    "attribution_accuracy": 0.0,
+    "answer_input_tokens": 8794477,
+    "answer_output_tokens": 5295,
+    "mean_context_tokens_est": 65160.6,
+    "truncated_contexts": 134,
+    "cited_valid_share": 1.0,
+    "citations_raw": 11,
+    "invalid_citation_rate_raw": 0.2727,
+    "citation_dropped_rate": 0.0,
+    "citations_normalized": 3,
+    "rows_citations_invalid": 0,
+    "invalid_citation_rate_after": 0.0,
+    "answer_cost_usd": 0.882095,
+    "cumulative_tokens_by_checkpoint": [
+      {
+        "seq": 2054,
+        "as_of": "2026-02-18T11:49:30Z",
+        "questions_at_checkpoint": 31,
+        "update_input_tokens": 0,
+        "update_output_tokens": 0,
+        "update_calls": 0,
+        "query_input_tokens": 1962679,
+        "query_output_tokens": 1567,
+        "query_calls": 31
+      },
+      {
+        "seq": 2929,
+        "as_of": "2026-03-16T13:06:14Z",
+        "questions_at_checkpoint": 32,
+        "update_input_tokens": 0,
+        "update_output_tokens": 0,
+        "update_calls": 0,
+        "query_input_tokens": 4120245,
+        "query_output_tokens": 2674,
+        "query_calls": 63
+      },
+      {
+        "seq": 3804,
+        "as_of": "2026-05-01T00:56:52Z",
+        "questions_at_checkpoint": 35,
+        "update_input_tokens": 0,
+        "update_output_tokens": 0,
+        "update_calls": 0,
+        "query_input_tokens": 6439048,
+        "query_output_tokens": 3725,
+        "query_calls": 98
+      },
+      {
+        "seq": 4679,
+        "as_of": "2026-06-03T12:28:49Z",
+        "questions_at_checkpoint": 36,
+        "update_input_tokens": 0,
+        "update_output_tokens": 0,
+        "update_calls": 0,
+        "query_input_tokens": 8794477,
+        "query_output_tokens": 5295,
+        "query_calls": 134
+      }
+    ],
+    "llm_usage_by_tag": {
+      "answer:1_full_context": {
+        "calls": 134,
+        "billed_usd": 0.882095,
+        "token_cost_usd": 0.882095,
+        "input_tokens": 8794477,
+        "output_tokens": 5295
+      },
+      "judge": {
+        "calls": 5,
+        "billed_usd": 0.000301,
+        "token_cost_usd": 0.000362,
+        "input_tokens": 3347,
+        "output_tokens": 55
+      }
+    }
+  }
+}

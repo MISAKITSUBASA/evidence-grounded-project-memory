@@ -83,7 +83,8 @@ def main(argv=None) -> int:
             y, lo, hi = float(r["accuracy"]), float(r["ci_low"]), float(r["ci_high"])
             ax.errorbar([x], [y], yerr=[[y - lo], [hi - y]], fmt=mk, color=color, ms=12 if mk == "*" else 9, mec="white", mew=1.2,
                         elinewidth=1.5, capsize=0, label=name, zorder=3)
-            ax.annotate(name.split(" ")[0], (x, y), xytext=(7, -3), textcoords="offset points", fontsize=8, color=TEXT)
+            off = (7, -13) if r["config"] == "5_reconciled" else (7, 3) if r["config"] == "5R_reconciled_rag" else (7, -3)
+            ax.annotate(name.split(" ")[0], (x, y), xytext=off, textcoords="offset points", fontsize=8, color=TEXT)
         ax.set_xscale("log")
         ax.set_ylim(-0.03, 1.03)
         ax.set_xlabel("LLM tokens to the last checkpoint (memory upkeep + queries, log scale)", color=TEXT)
@@ -102,7 +103,8 @@ def main(argv=None) -> int:
             ax2.set_yscale("log")
             ax2.set_xlabel("checkpoint", color=TEXT)
             ax2.set_ylabel("cumulative LLM tokens (log scale)", color=TEXT)
-            ax2.set_title(f"{repo}: cost growth over the window", color=TEXT, fontsize=11, loc="left")
+            ax2.set_title(f"{repo}: cost growth over the window (5 and 5R share memory upkeep)", color=TEXT,
+                          fontsize=10, loc="left")
             ax2.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
         for x in axes[i]:
             x.grid(True, color=GRID, lw=0.8)

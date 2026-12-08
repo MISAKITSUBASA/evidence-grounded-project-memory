@@ -1,0 +1,62 @@
+{
+  "run_id": "final-python-sdk-cfg1-s1",
+  "repo": "modelcontextprotocol/python-sdk",
+  "git_sha": "be5d1464cdeb3f0df8c54f1c4e9f37c9f4c3a4a7",
+  "started": "2026-12-08T21:43:13.359291+00:00",
+  "configs": [
+    "1_full_context"
+  ],
+  "n_events": 3500,
+  "n_questions": 134,
+  "event_seq_range": [
+    1180,
+    4679
+  ],
+  "config": {
+    "llm": {
+      "model": "claude-haiku-5-5",
+      "budget_usd": 30.0,
+      "budget_scope": "pilot",
+      "effort": "low",
+      "cache_path": "data/cache/llm.sqlite",
+      "no_sampling_params": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ]
+    },
+    "pricing": {
+      "claude-haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "long_context_threshold": 100000,
+        "input_long": 0.5,
+        "output_long": 2.5,
+        "cache_read": 0.01,
+        "cache_write_5m": 0.125,
+        "cache_read_long": 0.05,
+        "cache_write_5m_long": 0.625
+      },
+      "claude-sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0
+      }
+    },
+    "tau": 0.6667,
+    "retrieval_top_k": 8,
+    "context_budget_tokens": 2000,
+    "full_context_max_tokens": 80000,
+    "chunk_tokens": 400,
+    "extract_key_cap": 200,
+    "relate_candidate_cap": 5,
+    "rule_fixes": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ],
+    "verify_scope": "event",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "seed": 0,
+    "answer_seed": 1
+  }
+}

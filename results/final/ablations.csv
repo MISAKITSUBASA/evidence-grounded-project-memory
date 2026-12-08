@@ -1,0 +1,15 @@
+data,variant,supersedes,incorrect_overwrite_rate,missed_supersede_rate,conflict_precision,conflict_recall,final_state_accuracy,flags
+synthetic (6 projects),full,40,0.175,0.0,0.791,0.8833,0.8919,
+synthetic (6 projects),A_llm_only,34,0.8529,0.7222,0.9286,0.65,0.7297,
+synthetic (6 projects),B_no_verify,47,0.2128,0.0,0.75,0.9,0.8919,
+synthetic (6 projects),C_tau0.4,40,0.175,0.0,0.791,0.8833,0.8919,
+synthetic (6 projects),C_tau0.6,40,0.175,0.0,0.791,0.8833,0.8919,
+synthetic (6 projects),C_tau0.8,39,0.1538,0.0,0.791,0.8833,0.8919,
+synthetic (6 projects),C_tau1.0,39,0.1538,0.0,0.791,0.8833,0.8919,
+litestar full replay,rules,10,,,,,,2
+litestar counterfactual,rules,10,,,,,,2
+litestar full replay,llm_only,9,,,,,,6
+litestar counterfactual,llm_only,16,,,,,,8
+python-sdk full replay,rules,175,,,,,,64
+python-sdk counterfactual,rules,175,,,,,,64
+python-sdk counterfactual,llm_only,848,,,,,,540
