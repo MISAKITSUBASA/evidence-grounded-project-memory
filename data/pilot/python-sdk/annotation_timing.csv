@@ -1,1 +1,11 @@
 qid,annotator,category,checkpoint,started_at,finished_at,minutes,notes
+python-sdk-001,QT,decision,2026-05-01T00:56:52Z,,,7,
+python-sdk-002,QT,workflow,2026-05-01T00:56:52Z,,,6,
+python-sdk-003,QT,decision,2026-06-03T12:28:49Z,,,7,
+python-sdk-004,QT,attribution,2026-06-03T12:28:49Z,,,5,
+python-sdk-005,QT,impl_status,2026-06-03T12:28:49Z,,,6,PR #2524 remains open and unmerged through CP4.
+python-sdk-011,MZ,workflow,2026-03-16T13:06:14Z,,,10,AI assisted; second annotation (QT) 4.8 min
+python-sdk-012,MZ,attribution,2026-02-18T11:49:30Z,,,12,"AI assisted; several previous author values, between Anthropic and individual contributer's names"
+python-sdk-013,MZ,impl_status,2026-06-03T12:28:49Z,,,15,AI assisted; second annotation (QT) 5.3 min
+python-sdk-014,MZ,decision,2026-06-03T12:28:49Z,,,8,AI assisted; Substitute previous topic (pr:2091 thread coveres issue:2051 and pr:2409)
+python-sdk-015,MZ,decision,2026-06-03T12:28:49Z,,,10,AI assisted; second annotation (QT) 4.6 min

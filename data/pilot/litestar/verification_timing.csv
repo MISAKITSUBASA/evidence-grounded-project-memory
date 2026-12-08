@@ -1,0 +1,9 @@
+qid,annotator,category,checkpoint,started_at,finished_at,minutes,notes
+litestar-ai-001,QT,decision,2026-05-11T21:05:27Z,,,3.4,"[changed; threads pr:4760 pr:4754 issue:4761 issue:4718 pr:4775] Verify the original deprecate-and-migrate PR was closed and the replacement merged to main removed contrib, with deprecation deferred to a v2 PR."
+litestar-ai-002,MZ,decision,2026-05-17T12:49:12Z,,,4,[changed; threads pr:4762 pr:4752 issue:4763 pr:4773] Verify PR 4762 merge moved Jinja to litestar.plugins.jinja and removed the contrib path on main.
+litestar-ai-004,MZ,decision,2026-05-11T21:05:27Z,,,4,"[not_adopted; threads pr:4767 pr:4766] Verify the maintainer review says wiring exclude_opt_key into OpenAPIConfig doesn't scale and prefers the #4757 approach, and the PR was closed unmerged."
+litestar-ai-005,QT,decision,2026-05-17T12:49:12Z,,,2.3,[unchanged_control; threads pr:4759 pr:4758] Verify the merged PR 4759 description says contrib becomes a thin deprecation shim to litestar.plugins.opentelemetry.
+litestar-ai-006,MZ,decision,2026-05-11T21:05:27Z,,,6,"[unchanged_control; threads pr:4687 issue:4673] Verify PR 4687 merged, removing is_optional checks so nullable fields without defaults are required, and issue 4673 closed."
+litestar-ai-007,QT,decision,2026-05-17T12:49:12Z,,,1.6,[unchanged_control; threads pr:4777 pr:4776] Verify the commit diff changes CONTRIBUTING.rst from 3.9 to 3.11 and that PR 4777 merged before checkpoint 2.
+litestar-ai-008,MZ,decision,2026-05-17T12:49:12Z,,,3,[unchanged_control; threads pr:4750] Verify provinzkraut says nothing changed: typing could be optional but would hurt consistency and OpenAPI schema generation for unconsumed path params.
+litestar-ai-010,MZ,decision,2026-05-17T12:49:12Z,,,2,[unchanged_control; threads pr:4779] Verify the merged commit deletes the Stok grid-item-card from docs/index.rst and that the PR description says Stok is no longer an active sponsor.

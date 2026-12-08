@@ -1,1 +1,11 @@
 qid,annotator,category,checkpoint,started_at,finished_at,minutes,notes
+litestar-001,QT,decision,2026-05-11T21:05:27Z,,,7,
+litestar-002,QT,decision,2026-05-17T12:49:12Z,,,7,
+litestar-003,QT,impl_status,2026-05-17T12:49:12Z,,,6,No merge or review events recorded for PR #4769 through CP2.
+litestar-004,QT,workflow,2026-05-11T21:05:27Z,,,5,
+litestar-005,QT,attribution,2026-05-17T12:49:12Z,,,4,
+litestar-011,MZ,workflow,2026-05-17T12:49:12Z,,,10,AI assisted; seq 1380 pr:4771 merged
+litestar-012,MZ,attribution,2026-05-17T12:49:12Z,,,5,AI assisted; second annotation (QT) 5.2 min
+litestar-013,MZ,impl_status,2026-05-17T12:49:12Z,,,8,AI assisted; second annotation (QT) 3.4 min
+litestar-014,MZ,attribution,2026-05-17T12:49:12Z,,,10,AI assisted
+litestar-015,MZ,impl_status,2026-05-17T12:49:12Z,,,10,AI assisted; second annotation (QT) 3.7 min
