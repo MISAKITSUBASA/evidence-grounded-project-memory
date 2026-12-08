@@ -9,11 +9,11 @@ python-sdk-007,QT,,,,,,,,,,,,,,,,
 python-sdk-008,QT,,,,,,,,,,,,,,,,
 python-sdk-009,QT,,,,,,,,,,,,,,,,
 python-sdk-010,QT,,,,,,,,,,,,,,,,
-python-sdk-011,MZ,,,,,,,,,,,,,,,,
-python-sdk-012,MZ,,,,,,,,,,,,,,,,
-python-sdk-013,MZ,,,,,,,,,,,,,,,,
-python-sdk-014,MZ,,,,,,,,,,,,,,,,
-python-sdk-015,MZ,,,,,,,,,,,,,,,,
+python-sdk-011,MZ,2,workflow,"As of 2026-03-16T13:06:14Z, who are the weekly lockfile-update commits attributed to?",github-actions[bot],github-actions[bot] (signed via sign-commits: true) | GitHub Actions bot,Y,"github.actor ( human user who is the schedule owner, e.g. Kludex)",pr:2148:merged,pr:2148:opened | pr:2148:review_comment:2859664738 | pr:2148:merged,,,10,,,,AI assisted
+python-sdk-012,MZ,1,attribution,"As of 2026-02-18T11:49:30Z, what author is listed in the authors field of the pyproject.toml files?","Model Context Protocol a Series of LF Projects, LLC.","LF Projects | Model Context Protocol (LF Projects, LLC)",Y,Anthropic,pr:1992:merged,pr:1992:opened | commit:d3133ae6ce73 | pr:1992:merged,,,12,,,,"AI assisted; several previous author values, between Anthropic and individual contributer's names"
+python-sdk-013,MZ,4,impl_status,"As of 2026-06-03T12:28:49Z, which optional fields does AccessToken have for the token's resource owner and its additional claims?",subject and claims,subject (the sub / resource owner) and claims | optional subject and claims fields,Y,None,pr:2686:merged,pr:2125:closed | pr:2686:opened | commit:3eb579948a47 | pr:2686:merged | issue:1038:closed:25968028706,,,15,,,,AI assisted
+python-sdk-014,MZ,4,decision,"As of 2026-06-03T12:28:49Z, how have the maintainers decided to fix MCPServer.call_tool's return type for the structured-output tuple?","Remove the tuple return shape rather than annotating it, return a CallToolResult instead","Drop the tuple, don't annotate it | Retire the tuple; convert_result returns CallToolResult",N,,,pr:2159:opened | pr:2159:comment:3976767404 | pr:2175:opened | pr:2521:comment:4480004072 | pr:2569:comment:4480004686 | pr:2569:closed,,,8,,,,AI assisted; Substitute previous topic (pr:2091 thread coveres issue:2051 and pr:2409)
+python-sdk-015,MZ,4,decision,"As of 2026-06-03T12:28:49Z, has python-sdk adopted Apache 2.0 licensing for new contributions?",No; the Apache 2.0 licensing PR (#1851) was closed as stale without merging,No | Not adopted; #1851 closed unmerged,N,,,pr:1851:review_comment:2763492246 | pr:1851:review:3750469418 | pr:1851:closed | pr:1851:comment:4604743044,,,10,,,,AI assisted
 python-sdk-016,MZ,,,,,,,,,,,,,,,,
 python-sdk-017,MZ,,,,,,,,,,,,,,,,
 python-sdk-018,MZ,,,,,,,,,,,,,,,,
