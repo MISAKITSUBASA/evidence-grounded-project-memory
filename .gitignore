@@ -10,6 +10,7 @@ __pycache__/
 data/raw/
 data/cache/
 data/events/
+data/memory/
 *.sqlite
 
 # OS
@@ -18,7 +19,10 @@ data/events/
 # Course PDFs (not redistributed)
 *.pdf
 !proposal/final_proposal.pdf
+!report/report.pdf
+!report/figures/*.pdf
 
-# Legacy (old RLVR/GRPO topic) model outputs, if any are ever produced
-archive/smoke_test/grpo_out/
-data/memory/
+# Report build by-products and talk materials (kept outside git)
+report/overleaf_upload.zip
+report/report_preview.pdf
+slides/

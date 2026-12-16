@@ -1,4 +1,0 @@
-step 2 took 87.0s
-step 3 took 82.0s
-step 4 took 59.5s
-{'loss': '-0.224', 'grad_norm': '0.3576', 'completions/mean_length': '234.9', 'completions/clipped_ratio': '0', 'rewards/correctness_reward/mean': '0.75', 'rewards/correctness_reward/std': '0.4629', 'reward': '0.75', 'reward_std': '0.4629', 'frac_reward_zero_std': '0.5', 'step_time': '59.47', 'epoch': '0.04'}

@@ -16,7 +16,7 @@
 5. **密钥不进仓库、不进聊天。** `GITHUB_TOKEN` 和模型 API key 只从环境变量读；`.env` 必须在 `.gitignore` 里。缺密钥时让成员自己在终端里设置，不要让他们把密钥贴出来。
 6. **只读公开数据。** 不向任何被研究的 GitHub 仓库写入（不评论、不开 issue、不 star）。
 7. **时间隔离是这个项目最容易出错的地方。** 在 checkpoint 时间 t 回答问题时，任何配置都只能看到时间戳 ≤ t 的事件。每写一个读数据的函数都要带 `as_of` 参数，并有测试覆盖。
-8. 旧的 `smoke_test/` 属于之前废弃的题目（RLVR/GRPO），和本项目无关。阶段 0 把它移到 `archive/`，不要复用其中代码。
+8. 旧的 `smoke_test/` 属于之前废弃的题目（RLVR/GRPO），和本项目无关。阶段 0 把它移到 `archive/`，不要复用其中代码。（12/15 已从仓库删除，git 历史里仍可找到。）
 
 ---
 
@@ -124,8 +124,7 @@
 │   ├── questions/<repo>.jsonl # 问题和标注，进 git
 │   └── synth/
 ├── results/                   # 每次运行一个目录，进 git（小文件）
-├── report/
-└── archive/smoke_test/        # 旧题目的遗留
+└── report/
 ```
 
 ---

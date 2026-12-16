@@ -232,8 +232,8 @@ measured on a **development set** and kept only if it clearly helped. No configu
 **Development set:**
 - 41 decision questions in `data/questions/python-sdk_dev.jsonl`: 42 drafted from raw events by
   `scripts/draft_questions.py --dev` (claude-sonnet-5-5), 1 rejected and 5 fixed. They are on threads disjoint from
-  every test candidate and from the dev case studies. They were checked against the raw events by the coding agent,
-  not by the members (`label_source: ai_drafted_dev`).
+  every test candidate and from the dev case studies. They were checked against the raw events but not hand-verified
+  by the members (`label_source: ai_drafted_dev`).
 - The 6 case-study questions (`python-sdk_cases_dev.jsonl`).
 - The 6 synthetic projects with exact gold labels.
 - Drafting the dev set cost $0.89.
