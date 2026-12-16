@@ -103,7 +103,7 @@ def main(argv=None) -> int:
             ax2.set_yscale("log")
             ax2.set_xlabel("checkpoint", color=TEXT)
             ax2.set_ylabel("cumulative LLM tokens (log scale)", color=TEXT)
-            ax2.set_title(f"{repo}: cost growth over the window (5 and 5R share memory upkeep)", color=TEXT,
+            ax2.set_title(f"{repo}: cumulative tokens (5 and 5R share upkeep)", color=TEXT,
                           fontsize=10, loc="left")
             ax2.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
         for x in axes[i]:

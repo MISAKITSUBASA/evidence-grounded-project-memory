@@ -1,0 +1,305 @@
+{
+ "all": {
+  "strict": {
+   "n": 200,
+   "agree": 195,
+   "agreement": 0.975,
+   "kappa": 0.9517816673899416,
+   "human_correct": 112,
+   "judge_correct": 111,
+   "confusion(human->judge)": {
+    "abstain->abstain": 81,
+    "correct->abstain": 1,
+    "correct->correct": 110,
+    "correct->incorrect": 1,
+    "incorrect->abstain": 2,
+    "incorrect->correct": 1,
+    "incorrect->incorrect": 3,
+    "stale->stale": 1
+   }
+  },
+  "lenient": {
+   "n": 200,
+   "agree": 194,
+   "agreement": 0.97,
+   "kappa": 0.9406058206295782,
+   "human_correct": 117,
+   "judge_correct": 111,
+   "confusion(human->judge)": {
+    "abstain->abstain": 81,
+    "correct->abstain": 3,
+    "correct->correct": 111,
+    "correct->incorrect": 3,
+    "incorrect->incorrect": 1,
+    "stale->stale": 1
+   }
+  }
+ },
+ "repo=litestar": {
+  "strict": {
+   "n": 100,
+   "agree": 98,
+   "agreement": 0.98,
+   "kappa": 0.9598151496885674,
+   "human_correct": 59,
+   "judge_correct": 60,
+   "confusion(human->judge)": {
+    "abstain->abstain": 38,
+    "correct->correct": 59,
+    "incorrect->abstain": 1,
+    "incorrect->correct": 1,
+    "stale->stale": 1
+   }
+  },
+  "lenient": {
+   "n": 100,
+   "agree": 99,
+   "agreement": 0.99,
+   "kappa": 0.9794111591517397,
+   "human_correct": 61,
+   "judge_correct": 60,
+   "confusion(human->judge)": {
+    "abstain->abstain": 38,
+    "correct->abstain": 1,
+    "correct->correct": 60,
+    "stale->stale": 1
+   }
+  }
+ },
+ "repo=python-sdk": {
+  "strict": {
+   "n": 100,
+   "agree": 97,
+   "agreement": 0.97,
+   "kappa": 0.9438832772166105,
+   "human_correct": 53,
+   "judge_correct": 51,
+   "confusion(human->judge)": {
+    "abstain->abstain": 43,
+    "correct->abstain": 1,
+    "correct->correct": 51,
+    "correct->incorrect": 1,
+    "incorrect->abstain": 1,
+    "incorrect->incorrect": 3
+   }
+  },
+  "lenient": {
+   "n": 100,
+   "agree": 95,
+   "agreement": 0.95,
+   "kappa": 0.9039385206532181,
+   "human_correct": 56,
+   "judge_correct": 51,
+   "confusion(human->judge)": {
+    "abstain->abstain": 43,
+    "correct->abstain": 2,
+    "correct->correct": 51,
+    "correct->incorrect": 3,
+    "incorrect->incorrect": 1
+   }
+  }
+ },
+ "checker=MZ": {
+  "strict": {
+   "n": 100,
+   "agree": 99,
+   "agreement": 0.99,
+   "kappa": 0.9801074199323653,
+   "human_correct": 56,
+   "judge_correct": 55,
+   "confusion(human->judge)": {
+    "abstain->abstain": 43,
+    "correct->abstain": 1,
+    "correct->correct": 55,
+    "incorrect->incorrect": 1
+   }
+  },
+  "lenient": {
+   "n": 100,
+   "agree": 99,
+   "agreement": 0.99,
+   "kappa": 0.9801074199323653,
+   "human_correct": 56,
+   "judge_correct": 55,
+   "confusion(human->judge)": {
+    "abstain->abstain": 43,
+    "correct->abstain": 1,
+    "correct->correct": 55,
+    "incorrect->incorrect": 1
+   }
+  }
+ },
+ "checker=QT": {
+  "strict": {
+   "n": 100,
+   "agree": 96,
+   "agreement": 0.96,
+   "kappa": 0.924924924924925,
+   "human_correct": 56,
+   "judge_correct": 56,
+   "confusion(human->judge)": {
+    "abstain->abstain": 38,
+    "correct->correct": 55,
+    "correct->incorrect": 1,
+    "incorrect->abstain": 2,
+    "incorrect->correct": 1,
+    "incorrect->incorrect": 2,
+    "stale->stale": 1
+   }
+  },
+  "lenient": {
+   "n": 100,
+   "agree": 95,
+   "agreement": 0.95,
+   "kappa": 0.901244321548489,
+   "human_correct": 61,
+   "judge_correct": 56,
+   "confusion(human->judge)": {
+    "abstain->abstain": 38,
+    "correct->abstain": 2,
+    "correct->correct": 56,
+    "correct->incorrect": 3,
+    "stale->stale": 1
+   }
+  }
+ },
+ "method=llm": {
+  "strict": {
+   "n": 103,
+   "agree": 98,
+   "agreement": 0.9514563106796117,
+   "kappa": 0.6482240437158472,
+   "human_correct": 96,
+   "judge_correct": 95,
+   "confusion(human->judge)": {
+    "correct->abstain": 1,
+    "correct->correct": 94,
+    "correct->incorrect": 1,
+    "incorrect->abstain": 2,
+    "incorrect->correct": 1,
+    "incorrect->incorrect": 3,
+    "stale->stale": 1
+   }
+  },
+  "lenient": {
+   "n": 103,
+   "agree": 97,
+   "agreement": 0.941747572815534,
+   "kappa": 0.3875123885034688,
+   "human_correct": 101,
+   "judge_correct": 95,
+   "confusion(human->judge)": {
+    "correct->abstain": 3,
+    "correct->correct": 95,
+    "correct->incorrect": 3,
+    "incorrect->incorrect": 1,
+    "stale->stale": 1
+   }
+  }
+ },
+ "method=string": {
+  "strict": {
+   "n": 16,
+   "agree": 16,
+   "agreement": 1.0,
+   "kappa": null,
+   "human_correct": 16,
+   "judge_correct": 16,
+   "confusion(human->judge)": {
+    "correct->correct": 16
+   }
+  },
+  "lenient": {
+   "n": 16,
+   "agree": 16,
+   "agreement": 1.0,
+   "kappa": null,
+   "human_correct": 16,
+   "judge_correct": 16,
+   "confusion(human->judge)": {
+    "correct->correct": 16
+   }
+  }
+ },
+ "method=unknown_flag": {
+  "strict": {
+   "n": 81,
+   "agree": 81,
+   "agreement": 1.0,
+   "kappa": null,
+   "human_correct": 0,
+   "judge_correct": 0,
+   "confusion(human->judge)": {
+    "abstain->abstain": 81
+   }
+  },
+  "lenient": {
+   "n": 81,
+   "agree": 81,
+   "agreement": 1.0,
+   "kappa": null,
+   "human_correct": 0,
+   "judge_correct": 0,
+   "confusion(human->judge)": {
+    "abstain->abstain": 81
+   }
+  }
+ },
+ "disagreements": [
+  {
+   "repo": "litestar",
+   "row": "59",
+   "qid": "litestar-ai-002",
+   "checker": "QT",
+   "config": "2_rolling_summary",
+   "method": "llm",
+   "judge": "abstain",
+   "human": "partially",
+   "notes": ""
+  },
+  {
+   "repo": "litestar",
+   "row": "67",
+   "qid": "litestar-ai-004",
+   "checker": "QT",
+   "config": "4_append_only",
+   "method": "llm",
+   "judge": "correct",
+   "human": "partially",
+   "notes": ""
+  },
+  {
+   "repo": "python-sdk",
+   "row": "49",
+   "qid": "python-sdk-ai-018",
+   "checker": "QT",
+   "config": "3_rag",
+   "method": "llm",
+   "judge": "abstain",
+   "human": "partially",
+   "notes": ""
+  },
+  {
+   "repo": "python-sdk",
+   "row": "77",
+   "qid": "python-sdk-ai-033",
+   "checker": "QT",
+   "config": "3L_rag_lookup",
+   "method": "llm",
+   "judge": "incorrect",
+   "human": "correct",
+   "notes": ""
+  },
+  {
+   "repo": "python-sdk",
+   "row": "78",
+   "qid": "python-sdk-ai-034",
+   "checker": "MZ",
+   "config": "4_append_only",
+   "method": "llm",
+   "judge": "abstain",
+   "human": "correct",
+   "notes": "answer truncated after 'No. The extra='; 'No' matches the reference"
+  }
+ ]
+}

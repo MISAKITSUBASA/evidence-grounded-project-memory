@@ -1,0 +1,29 @@
+{
+ "per_stratum": {
+  "rule_supersede": {
+   "labelled": 27,
+   "not_replaces": 14,
+   "rate": 0.5185185185185185,
+   "stratum_size": 175
+  },
+  "rule_flag": {
+   "labelled": 18,
+   "not_replaces": 14,
+   "rate": 0.7777777777777778,
+   "stratum_size": 64
+  },
+  "llm_only_supersede": {
+   "labelled": 18,
+   "not_replaces": 17,
+   "rate": 0.9444444444444444,
+   "stratum_size": 707
+  }
+ },
+ "incorrect_overwrite_rules": 0.5185185185185185,
+ "incorrect_overwrite_llm_only": 0.8636170073375261,
+ "llm_only_weights": {
+  "both_supersede": 141,
+  "llm_only_only": 707,
+  "both_rate": 0.4583333333333333
+ }
+}

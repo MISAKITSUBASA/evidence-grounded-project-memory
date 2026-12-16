@@ -1,0 +1,607 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\cfg}[1]{\textsf{#1}}
+
+\begin{document}
+
+\title{Evidence-Grounded Project Memory\\for Long-Horizon LLM Agents}
+
+\author{\IEEEauthorblockN{Miaomiao Zhang \qquad Qian Tang}
+\IEEEauthorblockA{CSCI-GA 3033-091, Fall 2026\\
+New York University}}
+
+\maketitle
+
+\begin{abstract}
+LLM coding agents increasingly work on one project across many sessions, while decisions change, proposals are
+rejected and merged changes are reverted. An agent that remembers an outdated decision, or attributes a change to the
+wrong person, gives confident and wrong answers. We build a project memory from a repository's GitHub history in
+which every record cites the events behind it, overwrites are accepted only through explicit rules (later evidence,
+equal or higher source authority, agreement across LLM samples, and a merged change or a maintainer statement rather
+than an open proposal), and attribution is read from git metadata rather than produced by the LLM. We compare it with no memory, full history in context, a rolling
+summary, retrieval-augmented generation (RAG), RAG with the same metadata lookup, and append-only memory, on 229
+questions over two real repositories (3 answer seeds, paired bootstrap). On questions whose answer
+changed, the reconciled memory has the lowest observed stale-answer rate among RAG and memory configurations (0.5\% vs.\
+2.0\% for RAG with lookup; the paired difference is not significant), but its overall accuracy (84.7\%) is 4.5 points
+below RAG with lookup (89.2\%, $p=0.04$, uncorrected). Combining records with raw RAG chunks reaches the highest
+observed accuracy (90.5\%); its difference from RAG with lookup is not significant. Rule-gated updates make far fewer
+wrong overwrites than letting the LLM decide: 17.5\% vs.\ 85.3\% on synthetic histories with exact labels, and an
+estimated 52\% vs.\ 86\% in a blinded check of real decisions. The memory needs about 25$\times$ fewer tokens per
+question than full history, but keeping it up to date costs about 13k tokens per event.
+\end{abstract}
+
+\section{Introduction}
+
+A developer who returns to a project after a week asks questions such as ``Is PR \#1946 still open?'',
+``Did we switch the README to the v2 API?'' or ``Who removed this module?''. A coding agent that resumes the same
+project faces the same questions, but without the developer's memory. Common remedies each fail in a recognisable
+way. Putting the full history in context is expensive and does not fit a long project. A rolling summary rewrites
+itself and loses the fact that a decision was replaced. RAG returns the most similar text, which is often an old
+decision or an unmerged proposal. Hand-written files such as \texttt{AGENTS.md} or \texttt{CLAUDE.md} are accurate
+when kept up to date, but someone has to keep them up to date.
+
+Our question is whether a memory in which \emph{every update must be justified by repository evidence} answers such
+questions more accurately and with fewer stale answers, and at what token cost. We test three hypotheses, fixed in
+the proposal:
+\begin{itemize}
+\item \textbf{H1}: evidence-grounded reconciliation improves project-state accuracy over summaries, RAG and
+append-only memory, most on questions whose answer changed over time;
+\item \textbf{H2}: rule-gated reconciliation makes fewer incorrect overwrites than LLM-only reconciliation;
+\item \textbf{H3}: it approaches the accuracy of full history in context at a much lower token cost.
+\end{itemize}
+
+Our contributions are:
+(i)~a project memory built from GitHub events, with an update pipeline that verifies each claim against its source
+event and gates every overwrite with explicit rules, plus a deterministic lookup for attribution and PR/issue state
+(Section~\ref{sec:method});
+(ii)~an evaluation on two real repositories with 229 as-of questions from three sources (labelled from git, drafted
+by an LLM and verified by us, and hand-written), eight configurations, three seeds and paired tests, together with
+synthetic histories with exact labels for the update decisions (Section~\ref{sec:setup});
+(iii)~an analysis of where the memory helps and where it fails, traced to specific pipeline steps through its audit
+log (Sections~\ref{sec:results} and~\ref{sec:errors});
+(iv)~an MCP server that exposes the memory to a coding agent, shown in a live demo.
+
+The answer to the research question is mixed. The memory gives few stale answers and far fewer wrong overwrites
+than an LLM-decided policy, but on accuracy it does not beat a strong RAG baseline that has the same git lookup, and it
+is expensive to maintain. Combining records with raw retrieval gives the highest observed accuracy.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Memory for LLM agents.} MemGPT~\cite{packer2024memgpt} lets the model manage its own memory tiers through
+function calls; the model decides what to write and what to overwrite. Generative agents~\cite{park2023generative}
+keep a stream of observations and retrieve by recency, importance and relevance, and reflect them into higher-level
+statements. Mem0~\cite{chhikara2025mem0} extracts facts and lets the LLM choose an ADD, UPDATE, DELETE or NOOP
+operation against similar stored facts. Zep~\cite{rasmussen2025zep} stores facts in a temporal knowledge graph with
+validity intervals, so an old fact is closed rather than deleted. We take two ideas from this line of work: extracting
+discrete facts, and keeping superseded facts with validity intervals as Zep does. We differ in \emph{who decides an
+overwrite}. In MemGPT and Mem0 the LLM decides; we let the LLM only label the relation between a new claim and an old
+record, and a rule decides from source metadata (time, authority, merge state). Our ablation ``LLM-only'' is the
+Mem0-style choice, and H2 compares the two directly.
+
+\textbf{Retrieval.} RAG~\cite{lewis2020rag} grounds answers in retrieved text and is the natural baseline for a
+project history. Its known weakness for this task is that similarity does not encode time or status: an unmerged
+proposal and the merged decision look alike. We therefore use RAG over the same events and budget as a baseline, and
+also give it the same deterministic git lookup (\cfg{3L}), so that the comparison isolates the reconciled records.
+
+\textbf{Benchmarks.} LongMemEval~\cite{wu2025longmemeval} tests chat assistants on long-term memory and includes
+knowledge updates and temporal reasoning, where most systems drop sharply. Recent work asks directly whether agent
+memory can track evolving state and finds that systems optimised for semantic retrieval often return the most similar
+rather than the most valid fact~\cite{fan2026evolving}; a related method argues for organising memory as execution
+state rather than by semantic similarity~\cite{chen2026execution}. These studies use conversations or synthetic tasks. We use real
+repository histories, where part of the ground truth can be read from git, and we add synthetic histories only to get
+exact labels for update decisions.
+
+\textbf{Practice.} Coding agents today rely on hand-written project files (\texttt{AGENTS.md},
+\texttt{CLAUDE.md}) and on searching the repository. These are accurate when maintained, but they record the current
+state, not why it changed or who changed it. Our memory produces that change history automatically, with evidence,
+and serves it through the Model Context Protocol (MCP)~\cite{mcp2024}.
+
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{The memory. Top: every event passes through five steps; only step~5 can change a record's status (authority 2 or more: a merge, a commit, or a
+maintainer comment or review). Bottom: at
+question time, records valid at the as-of time and facts from a deterministic git lookup form the context; citations
+are checked after answering. The demo serves the same memory as MCP tools.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Data model}
+
+\textbf{Event store.} We fetch a repository's commits, pull requests (opened, merged, closed), reviews, review
+comments, issues and issue comments through the GitHub API, and normalise them into an append-only SQLite table of
+events. Each event has an id (e.g.\ \texttt{pr:1951:merged}), a timestamp, an actor, a kind and its text (for
+commits, the message and the changed paths and diff). Each source kind has an \emph{authority}: 4 for a commit on the
+default branch, 3 for a merged PR, 2 for a comment or review by a maintainer, 1 for anything else (an opened PR, an
+issue, a comment by another user).
+
+\textbf{Records.} The memory is a second SQLite store of records. A record states one fact as
+(entity key, attribute, value), for example (\texttt{docs.main\_branch\_version}, \texttt{choice}, ``README.md documents v1.x''), with
+a record type (decision, requirement, implementation status), the ids of its evidence events, a validity interval and a
+status: \emph{proposed} (from an open PR or an issue), \emph{active}, \emph{superseded} (closed by a later record,
+never deleted), \emph{flagged} (a contradiction the rules did not accept) or \emph{rejected proposal} (its PR was
+closed without merging). An audit log stores every decision with its reason.
+
+\subsection{Update pipeline}
+
+Each event passes through five steps (Fig.~\ref{fig:pipeline}):
+
+\begin{enumerate}
+\item \textbf{Extract.} The LLM extracts claims as schema-validated JSON: entity key, attribute, value, record type
+and a verbatim evidence span. To make the model reuse keys, the prompt lists existing entity keys (at most 200, those
+sharing the most words with the event first). Malformed output is retried once and then rejected and logged.
+\item \textbf{Verify.} The span must appear in the event. If it is found in the diff, the claim is accepted when
+every file path it mentions is among the event's changed files. If it is found in the title or body, an LLM entailment
+check also reads the event (up to 8,000 characters, with the span marked) and must confirm the claim. Unsupported
+claims are rejected.
+\item \textbf{Candidates.} Existing records that the claim may conflict with: exact (entity, attribute) matches,
+newest first, then records whose text is similar under a \texttt{bge-small-en-v1.5} embedding~\cite{xiao2023cpack}; at
+most 5.
+\item \textbf{Relate.} For each candidate, the LLM labels the pair \emph{supersedes}, \emph{contradicts},
+\emph{consistent} or \emph{unrelated}, three times. The agreement is the share of samples with the majority label.
+\item \textbf{Rules.} A claim labelled \emph{supersedes} or \emph{contradicts} replaces a record only if (a) its
+event is later, (b) its authority is at least 2 (a merged change, a commit, or a maintainer comment or review) and
+(c) at least the record's authority, and (d) the agreement is at least $\tau$. A claim below authority 2, such as one
+from an open PR, becomes a \emph{proposed} record and is promoted when that PR merges. A contradiction that fails
+(a), (c) or (d) is \emph{flagged}, not applied. A consistent claim adds evidence to the existing record. The configured
+$\tau=0.6667$ is slightly above 2/3, so with three samples a supersede in practice required all three to agree; all
+175 supersedes on python-sdk were unanimous, and 19 decisions with 2/3 agreement were flagged as low confidence.
+\end{enumerate}
+
+\textbf{Rule fixes F1--F4.} The dev analysis (Section~\ref{sec:errors}) exposed four systematic faults, each fixed by
+a general rule and tested separately:
+F1, a PR's merge event and its own squash commit count as one source (they previously flagged each other; flags on
+python-sdk fell from 80 to 64);
+F2, a merge cannot supersede an open proposal of a \emph{different} PR (51 supersedes blocked);
+F3, closing a PR without merging closes every proposal that cites any event of that PR (543 proposals closed instead
+of 353);
+F4, when a claim supersedes a record, other active candidates with the same entity key that relate already labelled
+\emph{supersedes} or \emph{contradicts}, and that pass the same rules, are superseded too (19 more).
+
+\subsection{Answering}
+
+A question carries an as-of time $T$; the memory has ingested exactly the events up to $T$. The context lists the
+records valid at $T$ with status markers (e.g.\ \texttt{[SUPERSEDED by \ldots]},
+\texttt{[REJECTED PROPOSAL: PR \#N closed without merging]}) and their evidence ids, within 2,000 tokens.
+
+\textbf{Deterministic lookup (guardrail i).} Attribution and status are read from git and GitHub metadata, never
+produced by the LLM: PR state, author, merger and approvers; issue state; the latest commit author of a path; who
+deleted a path. These fact lines are computed from events with timestamp $\le T$ and cite their event ids.
+
+\textbf{Citation post-check.} A cited id is kept only if it appears in the context; no id is ever added.
+
+\textbf{Hybrid \cfg{5R}.} Config 5's records (1,000 tokens) plus RAG chunks of the raw events (1,000 tokens) plus the
+same lookup, i.e.\ the same 2,000-token budget as RAG.
+
+\textbf{MCP server.} For the demo, a read-only MCP server exposes the memory to a coding agent (Claude Code) through
+five tools: \texttt{get\_project\_state}, \texttt{get\_history}, \texttt{who\_changed}, \texttt{get\_evidence} and
+\texttt{list\_conflicts}. Each takes an as-of time and makes no LLM call.
+
+\subsection{Implementation and iteration}
+
+The system is about 3.7k lines of Python (plus 4.1k lines of experiment scripts and 1.5k lines of tests), built on
+SQLite, the Anthropic API and the MCP Python SDK. Every LLM call goes
+through one client with a disk cache keyed on the full request and a hard budget cap; an identical rerun is free and
+gives the same output. All main experiments use one small model, Claude Haiku~5.5~\cite{anthropic2026models}, with the
+same answer prompt for every configuration.
+
+We iterated on a pilot window, on the auto questions (Section~\ref{sec:setup}) and on six case questions; the 72
+LLM-drafted and hand-written questions were not run before the freeze. The changes kept were the
+verifier reading the whole event instead of only the span, the deterministic lookup, the citation post-check, two cost
+caps (200 entity keys in the extraction prompt, 5 relate candidates), a rendering fix that keeps closed proposals
+visible as rejected, and F1--F4. The system was then frozen (git tag \texttt{eval-freeze}; later commits only add switches that default to the frozen
+behaviour, plus questions and results). One more improvement round
+on a separate development set of 41 decision questions tried a timeline view of records at answer time, a stronger
+relation model (Claude Sonnet~5.5, about 20$\times$ the cost) and more reasoning effort for relation labels; none
+improved decisions or answers, so the frozen system was evaluated unchanged.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Repositories and questions}
+
+We use two public, MIT-licensed repositories with active PR discussion and documented reversals, fetched once and
+pinned by commit: \texttt{modelcontextprotocol/python-sdk} (3,500 events, 22~Jan to 3~Jun 2026, 4 checkpoints;
+139 events with reversal clues in the title and 351 PRs closed without merging) and \texttt{litestar-org/litestar}
+(a 100-event pilot window, 10--17 May 2026, 2 checkpoints). Both windows are recent, to limit what the model may know
+from pretraining; the no-memory configuration answers nothing correctly on either repository.
+
+The evaluation set has 229 as-of questions (Table~\ref{tab:questions}) in four categories: decisions, implementation status
+(including whether a file exists), workflow (PR and issue state) and attribution. Of these, 131 have an answer that
+changed during the window; these measure staleness.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Evaluation questions by source.}
+\label{tab:questions}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+source (labelled by) & litestar & python-sdk & total \\
+\midrule
+auto (git metadata) & 77 & 80 & 157 \\
+LLM-drafted (member-checked) & 8 & 44 & 52 \\
+hand-written (members) & 10 & 10 & 20 \\
+\midrule
+total & 95 & 134 & 229 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Auto} questions are generated from templates over git metadata (PR status, attribution, file existence) and
+labelled without an LLM; they contain no decision questions. They were also used during development, so we treat them
+as a regression benchmark and report the 72 \emph{non-template} questions (LLM-drafted and hand-written) separately. \emph{LLM-drafted} decision questions were drafted from
+raw events by Claude Sonnet~5.5 and entered the test set only after a member checked the question and answer against
+the events (52 kept of 61). The 20 \emph{hand-written} questions were written by the two members; each member
+re-annotated 3 of the other's questions per repository, with agreement on 12 of 12.
+
+\subsection{Configurations}
+
+All configurations use the same model, answer prompt and citation post-check (Table~\ref{tab:configs}).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Configurations. Budgets are context tokens per question.}
+\label{tab:configs}
+\begin{tabular}{@{}lp{6.3cm}@{}}
+\toprule
+\cfg{0} & no memory (measures prior knowledge) \\
+\cfg{1} & full history in context, capped at 80k tokens (oldest events dropped) \\
+\cfg{2} & rolling summary, rewritten every 20 events, at most 1,500 tokens \\
+\cfg{3} & RAG: top 8 chunks of $\le$400 tokens over raw events, 2,000 tokens \\
+\cfg{3L} & RAG plus the deterministic git lookup (outside the budget) \\
+\cfg{4} & append-only: same extraction as 5; no verification, reconciliation or lookup; 2,000 tokens \\
+\cfg{5} & reconciled records plus lookup, 2,000 tokens (ours) \\
+\cfg{5R} & 1,000 tokens of records + 1,000 tokens of RAG chunks + lookup (ours) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Metrics and statistics}
+
+\textbf{Accuracy} is the share of questions answered correctly. Each answer gets one label: \emph{correct},
+\emph{stale} (gives the answer that was true earlier), \emph{incorrect} or \emph{abstain} (``unknown''). An answer is
+first compared with the reference and the accepted alternatives by string matching; otherwise an LLM judge decides;
+an explicit ``unknown'' is an abstention. Over all 5,496 answers (8 configurations, 229 questions, 3 seeds), 2,216 were judged by string match, 1,038 (18.9\%)
+by the LLM judge and 2,242 by the unknown flag. The \textbf{stale rate} is the share of stale answers on the 131 changed questions.
+\textbf{Cost} is tokens per question and tokens to keep the memory up to date (update tokens), counting cache hits.
+
+Each configuration is run with 3 answer seeds; the memory is built once. We report 95\% bootstrap confidence intervals
+over questions and paired bootstrap tests between configurations~\cite{efron1993bootstrap}.
+
+\textbf{Human checks.} (a) Judge validity: 200 seed-0 answers to non-template questions (100 per repository, 62
+questions, all eight configurations) were scored by the two members, 100 each, without the configuration name or the
+judge's label. ``Partially correct'' counts as incorrect in the primary analysis. (b) H2 on real data: 70 update
+decisions from the python-sdk run, mixed from three strata (rule supersedes, rule flags, and points where only the
+LLM-only policy would supersede), were labelled blind as replaces / conflict / consistent / unrelated / unclear, one member per row.
+(c) Verifier and extraction: 54 claims whose verifier verdict changed or stayed rejected, and 30 entity keys, on
+litestar.
+
+\subsection{Synthetic histories for H2}
+
+Real histories have no exact labels for update decisions, so we also generate 6 synthetic projects with known ground
+truth. Each contains ordinary changes and hard cases: aliases (the same thing under another name), objections by
+non-maintainers, PRs closed without merging, reverts, a maintainer comment after a merged decision, and look-alike
+entities. Every event carries its gold relation and whether a correct system should supersede. We measure incorrect
+overwrites (supersedes that should not happen), missed supersedes, conflict-detection precision and recall, and
+final-state accuracy.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{H1: accuracy and staleness}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Accuracy (\%) on litestar (lit.), python-sdk (sdk) and both, with 95\% CI over 229 questions, mean of 3
+seeds. Stale: share of stale answers on the 131
+changed questions. Abst.: share of ``unknown'' answers.}
+\label{tab:main}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+config & lit. & sdk & both [95\% CI] & stale & abst. \\
+\midrule
+\cfg{0} none & 0.0 & 0.0 & 0.0 [0, 0] & 0.0 & 100 \\
+\cfg{1} full hist. & 70.9 & 4.5 & 32.0 [26.2, 38.0] & 0.0 & 68.0 \\
+\cfg{2} summary & 36.8 & 10.2 & 21.2 [16.3, 26.5] & 0.0 & 78.6 \\
+\cfg{3} RAG & 90.9 & 73.4 & 80.6 [75.4, 85.3] & 4.3 & 13.8 \\
+\cfg{3L} RAG+lookup & \textbf{96.8} & 83.8 & 89.2 [85.2, 93.0] & 2.0 & 6.8 \\
+\cfg{4} append-only & 49.5 & 49.0 & 49.2 [42.9, 55.6] & 5.1 & 42.9 \\
+\cfg{5} reconciled & 84.6 & 84.8 & 84.7 [80.1, 88.9] & \textbf{0.5} & 13.4 \\
+\cfg{5R} records+RAG & 95.4 & \textbf{87.1} & \textbf{90.5} [86.8, 94.0] & 1.0 & 7.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:main} gives the main result. All $p$-values are from paired bootstrap tests without correction for
+multiple comparisons. Four findings stand out.
+
+\textbf{Full system versus append-only.} With the same extraction, config 5 reaches 84.7\% against 49.2\% for
+append-only memory (+35.5 points, $p<0.001$) and abstains less (13.4\% vs.\ 42.9\%). This contrast combines
+verification, reconciliation and the metadata lookup, not reconciliation alone: on attribution questions alone the
+two differ by 93.8\% vs.\ 1.5\%, which is the lookup. Keeping every extracted claim also fills the 2,000-token context
+with redundant and outdated records.
+
+\textbf{The reconciled memory does not beat strong RAG.} Config 5 is 4.1 points above plain RAG (not significant,
+$p=0.16$) and 4.5 points below RAG with the same lookup (95\% CI $[-9.0, -0.2]$, $p=0.043$). H1 is therefore not
+supported in its stated form.
+
+\textbf{Few stale answers, more abstentions.} On the 131 changed questions, config 5 gives a stale answer 0.5\% of
+the time (95\% CI $[0, 1.3]$), the lowest among configs 3, 3L, 4, 5 and 5R, against 2.0\% $[0.3, 4.3]$ for 3L and
+4.3\% $[1.8, 7.6]$ for RAG; in counts, 2 vs.\ 8 vs.\ 17 of 393 answers. The paired difference from 3L ($-1.5$ points,
+95\% CI $[-3.8, 0.3]$) is not significant. Configs 0--2 also show 0\%, mostly because they abstain. On the same 131
+questions config 5 answers 85.0\% correctly, below 3L (87.5\%) and 5R (88.3\%), and it abstains twice as often as 3L
+overall (13.4\% vs.\ 6.8\%). Its misses are mostly abstentions (Fig.~\ref{fig:answertypes}): wrong and stale answers
+together are 1.9\% of its answers, against 3.9\% for 3L and 5.5\% for RAG.
+
+\textbf{Records plus raw retrieval has the highest observed accuracy.} \cfg{5R} reaches 90.5\%, 5.8 points above
+config 5 ($p<0.001$). Its difference from 3L (+1.3 points, 95\% CI $[-1.6, 4.2]$, $p=0.42$) is not significant, which
+does not show that the two are equivalent. On the 72 non-template questions, 5R scores 85.2\% against 76.9\% for 3L
+and 73.1\% for config 5 (Table~\ref{tab:bysource}); in a post-hoc paired bootstrap the difference from 3L is $+8.3$
+points (95\% CI $[0.9, 16.2]$, not corrected for multiple comparisons).
+
+Accuracy differs by repository mainly for the baselines. Full history works on the short litestar window (70.9\%) but
+fails on python-sdk (4.5\%), where the 80k-token cap holds only a small, recent part of 3,500 events, and the model
+mostly abstains. The rolling summary loses most detail on both. The seed standard deviation of config 5 is 1.3 points
+overall and 2.3 on python-sdk.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/answer_types.pdf}
+\caption{Answer types (\% of 687 answers: 229 questions $\times$ 3 seeds). The reconciled memory's misses are mostly
+``don't know'' rather than wrong or stale answers.}
+\label{fig:answertypes}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Accuracy (\%) by question source and category, both repositories.}
+\label{tab:bysource}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & $n$ & \cfg{3} & \cfg{3L} & \cfg{4} & \cfg{5} & \cfg{5R} \\
+\midrule
+auto (regression) & 157 & 82.4 & \textbf{94.9} & 39.7 & 90.0 & 93.0 \\
+non-template & 72 & 76.9 & 76.9 & 69.9 & 73.1 & \textbf{85.2} \\
+\quad LLM-drafted & 52 & 78.2 & 78.2 & 71.8 & 79.5 & \textbf{87.8} \\
+\quad hand-written & 20 & 73.3 & 73.3 & 65.0 & 56.7 & \textbf{78.3} \\
+\midrule
+decision & 58 & 78.2 & 78.2 & 69.5 & 78.2 & \textbf{87.4} \\
+impl.\ status & 30 & \textbf{70.0} & \textbf{70.0} & 61.1 & 40.0 & 62.2 \\
+workflow & 76 & 98.2 & \textbf{100} & 69.7 & 99.6 & \textbf{100} \\
+attribution & 65 & 67.2 & \textbf{95.4} & 1.5 & 93.8 & \textbf{95.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:bysource} shows where the memory loses. On workflow and attribution, config 5 and 3L are similar. On
+workflow even plain RAG reaches 98.2\%; on attribution the lookup makes the difference (93.8\% and 95.4\% vs.\ 67.2\%
+for RAG). On decisions, config 5 matches RAG. The gap comes from implementation status (40\% vs.\ 70\%), almost
+all of it questions about whether a file exists, which the memory does not track (Section~\ref{sec:errors}), and from
+the 20 hand-written questions, where config 5 scores 57\%. With 20 questions the confidence intervals are wide (config
+5: $[37, 75]$), so this result is a warning rather than a measurement.
+
+\subsection{H2: rule-gated vs.\ LLM-only updates}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Update decisions on 6 synthetic projects with exact labels. ``Rules'' uses the frozen rules with 3 relation
+samples and $\tau=2/3$; the $\tau$ sweep uses 5 samples.}
+\label{tab:synth}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+variant & sup. & wrong ow. & missed & conf.\ P & conf.\ R & final \\
+\midrule
+rules & 40 & \textbf{17.5\%} & \textbf{0\%} & 0.79 & 0.88 & \textbf{0.89} \\
+LLM-only & 34 & 85.3\% & 72.2\% & 0.93 & 0.65 & 0.73 \\
+no verifier & 47 & 21.3\% & 0\% & 0.75 & 0.90 & 0.89 \\
+$\tau=0.4$ / $0.6$ & 40 & 17.5\% & 0\% & 0.79 & 0.88 & 0.89 \\
+$\tau=0.8$ / $1.0$ & 39 & 15.4\% & 0\% & 0.79 & 0.88 & 0.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Synthetic histories} (Table~\ref{tab:synth}). Letting the LLM's relation label decide alone (``LLM-only'')
+produces wrong overwrites in 85.3\% of its supersedes, against 17.5\% with the rules, and misses 72\% of the changes
+that should supersede; its final-state accuracy falls from 0.89 to 0.73. Removing the evidence verifier admits more
+claims and raises wrong overwrites to 21.3\% with the same final state. The threshold $\tau$ barely matters in the sweep, because
+the relation samples usually agree.
+
+\textbf{Real data.} On the python-sdk trajectory, we held the rule system's states and candidates fixed and
+recomputed each decision from the relation label alone. This is a counterfactual estimate: an LLM-only system run end to
+end would visit different states (a full replay exists only for litestar, where the rules make 10 supersedes and the
+LLM-only run 9). At the same decision points the rules make 175 supersedes, 64 flags and keep 1,077 changes as
+proposals; the LLM-only policy would make 848 supersedes. A blinded check of 70 sampled decisions (7 judged unclear and
+excluded) gives the share of supersedes where the new claim did \emph{not} really replace the old record: 14 of 27
+rule supersedes (51.9\%, 95\% CI $[34, 69]$), 11 of 24 supersedes that both policies make, and 17 of 18 supersedes
+that only the LLM-only policy makes. Weighting the last two by their sizes (141 and 707) gives an estimated 86.4\%
+for LLM-only, i.e.\ roughly 91 wrong overwrites with the rules against 732 without them. H2 is supported. The rules'
+error rate on real data is, however, much higher than on synthetic data. Of the 14 rule errors, 9 are pairs a human
+judged \emph{unrelated}, which points to entity matching before the rules are applied. Of the 18 sampled flags, 4 were
+real replacements that the rules held back.
+
+\subsection{H3: tokens and cost}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/h3_accuracy_vs_tokens.png}
+\caption{H3. Left: accuracy (95\% CI) vs.\ total LLM tokens to the last checkpoint (memory upkeep + all queries, log
+scale). Right: cumulative tokens over the checkpoints; configs 5 and 5R share the same memory upkeep.}
+\label{fig:h3}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\small
+\caption{Tokens per question and in total (memory updates + all queries, seed 0).}
+\label{tab:cost}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{per question (input)} & \multicolumn{2}{c}{total} \\
+config & litestar & python-sdk & litestar & python-sdk \\
+\midrule
+\cfg{1} full history & 58.0k & 65.6k & 5.52M & 8.80M \\
+\cfg{3L} RAG+lookup & 2.3k & 2.1k & 0.22M & 0.30M \\
+\cfg{4} append-only & 2.3k & 2.3k & 0.44M & 12.2M \\
+\cfg{5} reconciled & 2.5k & 2.5k & 1.65M & 47.2M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Per question, the memory uses about 2.5k tokens, 23--27$\times$ fewer than full history, and it is far more accurate
+than full history on the long python-sdk window (84.8\% vs.\ 4.5\%) and better on litestar (84.6\% vs.\ 70.9\%). The
+cost is upkeep: building the memory takes about 13--14k tokens per event (extraction, verification and three relation
+samples per candidate), 46.9M tokens for the 3,500 python-sdk events. In total, config 5 used 47.2M tokens on python-sdk
+against 8.8M for full history and 0.3M for RAG with lookup (Table~\ref{tab:cost}, Fig.~\ref{fig:h3}). H3 is supported
+per query and not in total: the memory only pays off if it is queried many times, or if upkeep becomes cheaper. The
+final evaluation cost \$5.31 in API fees; uncached calls over the whole project, development included, cost \$20.74.
+
+\subsection{Validity of the measurements}
+
+\textbf{Judge.} On the 200 scored answers, the human labels agree with the automatic labels on 97.5\% (195/200,
+Cohen's $\kappa=0.95$~\cite{cohen1960kappa}; 99/100 for one member's half and 96/100 for the other's). On the 103
+answers that the LLM judge decided, agreement is 95.1\% ($\kappa=0.65$, low because almost all of those answers are
+correct). Of the 5 disagreements, 3 change whether an answer counts as correct (2 in one direction, 1 in the other)
+and 2 are incorrect versus abstain; none concerns config 5 or 5R. Under strict scoring humans count 112 answers
+correct against 111 for the judge. The sample covers non-template questions and seed 0 only.
+
+\textbf{Verifier and extraction.} Reading the whole event instead of only the span moved 41 litestar claims from
+rejected to accepted; a human judged 29 of them (71\%) truly supported. Of 30 checked entity keys, 28 were
+appropriate.
+
+\section{Error Analysis and Case Studies}
+\label{sec:errors}
+
+\textbf{Auto questions.} After F1--F4, all of config 5's failures on auto questions are file-existence questions
+(litestar 7 per seed; python-sdk 7, 10 and 9 over the three seeds). The memory stores decisions and statuses that events state, not a file tree, so ``Does
+\texttt{src/x.py} exist on main?'' has no record unless an event mentions the file. This explains the 40\% on
+implementation status.
+
+\textbf{Root causes on decision questions.} We traced dev-set failures through the audit log. Each traces to one step:
+\begin{itemize}
+\item \emph{Entity keys.} The extractor reuses an unrelated key or splits one fact over several keys and attributes.
+A supersede then hits only the record it was compared with, and the duplicates stay active.
+\item \emph{Cross-PR supersede} (fixed by F2): a merge in one PR superseded an open proposal of another PR.
+\item \emph{Merge vs.\ commit} (fixed by F1): a squash merge and its own commit flagged each other.
+\item \emph{Granularity.} The memory keeps the main fact of an event, not every detail (an alternative proposed in a
+review, the stated reason a PR was closed). In config 5's misses on dev decision questions, 18 of 19 had a gold
+evidence event in the context; the record lacked the detail. This is why adding raw chunks (5R) helps most on decisions.
+\end{itemize}
+
+\textbf{Case: a decision reverted twice.} In python-sdk, the README documented the v2 API on 25~Jan (\#1951), was
+reverted to v1 on 29~Jan (\#1971), received v2 content again on 30~Jan as a side effect of an unrelated PR (\#1972),
+and was reverted to v1 on 12~Feb (\#2045). Asked on 5~Feb, the memory answers v1: of three duplicate ``README
+documents v1'' records under different attributes, two were superseded but one stayed active. RAG retrieves the banner
+in \#1972's commit and answers v2, correctly. The memory's failure is visible and explainable in its audit log; RAG's
+success depends on retrieving the right chunk.
+
+\textbf{Case: a superseded decision.} \texttt{FastMCP} was renamed to \texttt{MCPServer} in PR \#1951. The memory
+holds the proposal from the PR opening, superseded at the merge by the merged record, each with its evidence. In the
+demo, a coding agent asked for the server class as of 1~Feb answers \texttt{MCPServer} from the active record, and
+the record's history shows the proposal it replaced, the merge that replaced it and the rule that allowed it. RAG answers correctly too and cites the merge event; what the memory adds is
+the explicit replacement chain and the rule that allowed it.
+
+\textbf{Demo.} The MCP demo resumes python-sdk in a new Claude Code session and covers current state, a superseded
+decision next to the RAG answer, an unmerged proposal, and attribution. In rehearsal, 12 of 12 scripted runs (3 per
+scenario) returned the correct state, with 10--29 seconds per answer.
+
+\section{Discussion}
+
+\textbf{When is a reconciled memory worth it?} Our results separate two properties. For \emph{accuracy}, raw
+retrieval plus a deterministic metadata lookup is a strong, cheap baseline, and most of the accuracy gain over plain
+RAG came from the lookup, not from the records. For \emph{trust}, the reconciled memory has advantages: few stale answers, abstention
+instead of guessing, and an explicit change history (what was replaced, by which event, and who did it), although its
+stale-rate advantage over 3L is not significant in our sample. Combining both (5R) gives the highest observed accuracy
+with a low stale rate.
+
+\textbf{Who should decide an overwrite?} H2 is the clearest result: an LLM that is free to overwrite memory does so
+wrongly most of the time, on synthetic and real data alike. Asking the LLM only for a relation label and leaving the
+decision to rules over source metadata cuts wrong overwrites several-fold. Most of the remaining errors we checked point to
+entity matching, before the rules are applied.
+
+\textbf{Recommendations.} For a coding agent, we would (i) read attribution and PR/issue state from git, never from a
+model; (ii) gate memory overwrites with rules; (iii) serve records together with raw evidence rather than instead of
+it; (iv) spend effort on entity resolution, where the remaining errors start. These recommendations rest on two Python
+repositories and one model family.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Agreement threshold.} The configured $\tau=0.6667$
+required unanimous relation labels on real data; we did not run the real repositories with exactly 2/3.
+\item \textbf{Scope.} Two repositories (the proposal planned three), both Python and both from 2026; one model family.
+\item \textbf{Questions.} The 157 auto questions were used during development and are built from the same metadata
+that the lookup reads, so the lookup's gain on them is close to guaranteed. Only 72 questions are non-template, 20 of
+them hand-written, so results on them have wide intervals.
+\item \textbf{Judging.} An LLM judge decides 18.9\% of the answers; the human check covers 200 seed-0 answers to
+non-template questions, each scored by one person, so we report human--judge agreement but not agreement between
+humans.
+\item \textbf{Variance.} The three seeds vary the answers on a fixed memory; memory construction was run once,
+because rebuilding it would re-bill extraction and relation calls (about \$3--4 per python-sdk replay).
+\item \textbf{Data.} Edited comments are seen only in their final version; long diffs are truncated;
+\texttt{author\_association} is the role at fetch time, not at event time.
+\item \textbf{Cost caps.} At most 200 entity keys in the extraction prompt and 5 relation candidates per claim; the
+candidate cap applied to 1,566 of the 3,008 python-sdk claims that had candidates.
+\item \textbf{Pretraining exposure.} Config 0 always abstains, which shows that the model does not volunteer project
+facts without context, but it does not prove the facts are absent from pretraining.
+\item \textbf{Upkeep cost.} About 13k tokens per event is too expensive for a busy repository without batching or a
+cheaper extraction step.
+\item \textbf{No user study.} We measure answers, not whether developers work faster with the memory.
+\end{itemize}
+
+\section{Response to TA Feedback}
+
+The proposal discussion led to three changes, all kept in the final system. (1) Real GitHub repositories became the
+primary benchmark, with English workflow questions; synthetic histories are used only for exact update labels.
+(2) Reconciliation was specified as an explicit pipeline with source authority and a sample-agreement threshold
+(Section~\ref{sec:method}), and H2 tests it against an LLM-only policy. (3) Attribution comes from git metadata,
+claims require verified evidence, malformed outputs are rejected, and unmerged changes stay proposed.
+
+\section{Conclusion}
+
+We built a project memory for coding agents in which every update must be justified by repository evidence and
+accepted by explicit rules. On two real repositories it gives few stale answers and abstains rather than
+guessing, and rule-gated updates make far fewer wrong overwrites than LLM-decided ones. It does not beat a RAG baseline
+that has the same git lookup on accuracy, and its upkeep is costly. Serving the records together with raw evidence
+gives the highest observed accuracy. Future work should improve entity resolution, track file state directly, cut the upkeep
+cost, and test with developers.
+
+\section*{Code and Data}
+
+Code, question files, results and the scripts that produce every table and figure are in the project repository
+(\url{https://github.com/MISAKITSUBASA/evidence-grounded-project-memory}); the system design is frozen at git tag
+\texttt{eval-freeze}, and each final run records the commit it ran at in its \texttt{config.json}. Raw event stores are re-fetched from the pinned commits in \texttt{configs/repos.yaml}.
+
+\section*{Use of Generative AI}
+
+LLMs are part of the method: Claude Haiku~5.5 extracts, verifies and relates claims, answers questions and judges
+answers, and Claude Sonnet~5.5 drafted the 61 candidate decision questions, of which members kept 52 after checking
+them. In addition, we used an AI coding assistant to help write the code and experiment scripts. We reviewed and tested
+all code and are responsible for it.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
